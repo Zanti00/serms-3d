@@ -132,8 +132,9 @@ body {
 }
 
 .node-tag.focused {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--healthy);
+  color: var(--healthy);
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.35), 0 4px 16px rgba(52, 211, 153, 0.16);
 }
 
 .node-tag.dimmed {
@@ -1217,6 +1218,15 @@ function buildNodeMesh(item) {
 
   let mainMesh;
   let pedestalH = 0;
+  const focusOutlineMat = new THREE.MeshBasicMaterial({
+    color: 0x34d399,
+    side: THREE.BackSide,
+    transparent: true,
+    opacity: 0.92
+  });
+  const outlineMeshes = [];
+  const accentMats = [];
+
   if (item.shape === 'cylinder') {
     pedestalH = 0.34;
     // Persistent Azure Files SMB pedestal beneath MySQL (stays lit even in SleepAll)
@@ -1246,11 +1256,38 @@ function buildNodeMesh(item) {
     mainMesh = new THREE.Mesh(cylGeo, baseMat);
     mainMesh.position.y = h / 2;
     bodyGroup.add(mainMesh);
+
+    const cylEdgeMat = new THREE.LineBasicMaterial({ color: 0x4c618e, transparent: true, opacity: 0.65 });
+    const cylEdge = new THREE.LineSegments(new THREE.EdgesGeometry(cylGeo, 25), cylEdgeMat);
+    cylEdge.position.copy(mainMesh.position);
+    bodyGroup.add(cylEdge);
+    accentMats.push({ mat: cylEdgeMat, defaultColor: 0x4c618e, defaultOpacity: 0.65 });
+
+    const cylOutline = new THREE.Mesh(
+      new THREE.CylinderGeometry(w * 0.44 + 0.07, w * 0.44 + 0.07, h + 0.14, 32),
+      focusOutlineMat
+    );
+    cylOutline.position.copy(mainMesh.position);
+    cylOutline.visible = false;
+    bodyGroup.add(cylOutline);
+    outlineMeshes.push(cylOutline);
   } else if (item.shape === 'prism') {
     const prismGeo = new THREE.OctahedronGeometry(1.25, 0);
     mainMesh = new THREE.Mesh(prismGeo, baseMat);
     mainMesh.position.y = 1.65;
     bodyGroup.add(mainMesh);
+
+    const prismEdgeMat = new THREE.LineBasicMaterial({ color: 0x5c729f, transparent: true, opacity: 0.68 });
+    const prismEdge = new THREE.LineSegments(new THREE.EdgesGeometry(prismGeo), prismEdgeMat);
+    prismEdge.position.copy(mainMesh.position);
+    bodyGroup.add(prismEdge);
+    accentMats.push({ mat: prismEdgeMat, defaultColor: 0x5c729f, defaultOpacity: 0.68 });
+
+    const prismOutline = new THREE.Mesh(new THREE.OctahedronGeometry(1.34, 0), focusOutlineMat);
+    prismOutline.position.copy(mainMesh.position);
+    prismOutline.visible = false;
+    bodyGroup.add(prismOutline);
+    outlineMeshes.push(prismOutline);
 
     const ringGeo = new THREE.TorusGeometry(1.55, 0.035, 12, 48);
     const ringMat = new THREE.MeshBasicMaterial({ color: 0xc8a870, transparent: true, opacity: 0.78 });
@@ -1259,6 +1296,7 @@ function buildNodeMesh(item) {
     ring.position.y = 1.65;
     bodyGroup.add(ring);
     group.userData.halo = ring;
+    accentMats.push({ mat: ringMat, defaultColor: 0xc8a870, defaultOpacity: 0.78 });
   } else if (item.shape === 'github') {
     baseMat.roughness = 0.28;
     baseMat.metalness = 0.45;
@@ -1322,6 +1360,16 @@ function buildNodeMesh(item) {
     rimMesh.position.y = -0.03;
     rimMesh.castShadow = true;
     logoGroup.add(rimMesh);
+    accentMats.push({ mat: rimMat, defaultColor: 0xc8a870, defaultOpacity: 1, defaultEmissive: 0xc8a870 });
+
+    const focusRing = new THREE.Mesh(
+      new THREE.TorusGeometry(1.38, 0.055, 14, 64),
+      new THREE.MeshBasicMaterial({ color: 0x34d399 })
+    );
+    focusRing.position.y = -0.03;
+    focusRing.visible = false;
+    logoGroup.add(focusRing);
+    outlineMeshes.push(focusRing);
 
     bodyGroup.add(logoGroup);
     group.userData.spinMesh = logoGroup;
@@ -1339,12 +1387,20 @@ function buildNodeMesh(item) {
       interactiveMeshes.push(sub);
       bodyGroup.add(sub);
 
-      const e = new THREE.LineSegments(
-        new THREE.EdgesGeometry(subGeo),
-        new THREE.LineBasicMaterial({ color: 0x6277a3, transparent: true, opacity: 0.65 })
-      );
+      const eMat = new THREE.LineBasicMaterial({ color: 0x6277a3, transparent: true, opacity: 0.65 });
+      const e = new THREE.LineSegments(new THREE.EdgesGeometry(subGeo), eMat);
       e.position.copy(sub.position);
       bodyGroup.add(e);
+      accentMats.push({ mat: eMat, defaultColor: 0x6277a3, defaultOpacity: 0.65 });
+
+      const subOutline = new THREE.Mesh(
+        new THREE.BoxGeometry(0.84 + 0.12, subH + 0.12, 1.45 + 0.12),
+        focusOutlineMat
+      );
+      subOutline.position.copy(sub.position);
+      subOutline.visible = false;
+      bodyGroup.add(subOutline);
+      outlineMeshes.push(subOutline);
     });
     mainMesh = bodyGroup;
   } else {
@@ -1353,26 +1409,38 @@ function buildNodeMesh(item) {
     mainMesh.position.y = h / 2;
     bodyGroup.add(mainMesh);
 
+    const trimDefaultColor = item.shape === 'hero' ? 0xc8a870 : 0x5c729f;
+    const trimDefaultOpacity = item.shape === 'hero' ? 0.95 : 0.62;
     const trimGeo = new THREE.BoxGeometry(w + 0.06, 0.09, d + 0.06);
     const trimMat = new THREE.MeshBasicMaterial({
-      color: item.shape === 'hero' ? 0xc8a870 : 0x5c729f,
+      color: trimDefaultColor,
       transparent: true,
-      opacity: item.shape === 'hero' ? 0.95 : 0.62
+      opacity: trimDefaultOpacity
     });
     const trim = new THREE.Mesh(trimGeo, trimMat);
     trim.position.y = h + 0.04;
     bodyGroup.add(trim);
+    accentMats.push({ mat: trimMat, defaultColor: trimDefaultColor, defaultOpacity: trimDefaultOpacity });
 
-    const edges = new THREE.LineSegments(
-      new THREE.EdgesGeometry(geo),
-      new THREE.LineBasicMaterial({
-        color: item.shape === 'hero' ? 0xc8a870 : 0x4c618e,
-        transparent: true,
-        opacity: 0.72
-      })
-    );
+    const edgeDefaultColor = item.shape === 'hero' ? 0xc8a870 : 0x4c618e;
+    const edgeMat = new THREE.LineBasicMaterial({
+      color: edgeDefaultColor,
+      transparent: true,
+      opacity: 0.72
+    });
+    const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), edgeMat);
     edges.position.copy(mainMesh.position);
     bodyGroup.add(edges);
+    accentMats.push({ mat: edgeMat, defaultColor: edgeDefaultColor, defaultOpacity: 0.72 });
+
+    const boxOutline = new THREE.Mesh(
+      new THREE.BoxGeometry(w + 0.14, h + 0.14, d + 0.14),
+      focusOutlineMat
+    );
+    boxOutline.position.copy(mainMesh.position);
+    boxOutline.visible = false;
+    bodyGroup.add(boxOutline);
+    outlineMeshes.push(boxOutline);
   }
 
   if (mainMesh.isMesh) {
@@ -1418,6 +1486,8 @@ function buildNodeMesh(item) {
     pedestalH,
     bodyHeight,
     baseMat,
+    outlineMeshes,
+    accentMats,
     replicaGroup,
     replicaMeshes,
     tagEl,
@@ -1496,7 +1566,10 @@ function startTrace(hops, colorHex, labels, onDone) {
 
 /* === STATE: TOUR, SCALING, INCIDENT SIMULATION, CAMERA === */
 let currentTourIndex = 0;
+let isSectionSelected = true;
 let selectedNodeId = null;
+const FULL_VIEW_CAM = [0.5, 13.5, 21.5];
+const FULL_VIEW_TARGET = [0.2, 0.4, -0.5];
 let currentScaleMode = 'Serverless';
 let incidentState = 'healthy'; // 'healthy' | 'broken' | 'reverting'
 
@@ -1588,23 +1661,48 @@ function renderNodePanel(nodeId) {
 }
 
 function applyNodeHighlight() {
+  const hasFocus = Boolean(selectedNodeId || isSectionSelected);
   const focusSet = selectedNodeId
     ? new Set([selectedNodeId])
-    : new Set(TOUR_STOPS[currentTourIndex].focusNodes);
+    : isSectionSelected
+      ? new Set(TOUR_STOPS[currentTourIndex].focusNodes)
+      : null;
 
   nodeMap.forEach((entry, id) => {
-    const isFocused = focusSet.has(id);
+    const isFocused = Boolean(focusSet && focusSet.has(id));
     const isIncidentNode = incidentState === 'broken' && id === 'serms-api';
     entry.tagEl.classList.toggle('focused', isFocused && !isIncidentNode);
-    entry.tagEl.classList.toggle('dimmed', !isFocused && !isIncidentNode);
+    entry.tagEl.classList.toggle('dimmed', hasFocus && !isFocused && !isIncidentNode);
     entry.tagEl.classList.toggle('incident', isIncidentNode);
+
+    const showGreenOutline = isFocused && !isIncidentNode;
+    // Only show BackSide silhouette shell on opaque containers; sleeping translucent ones use crisp green edges
+    const showHull = showGreenOutline && (entry.data.shape === 'github' || !entry.baseMat.transparent);
+    entry.outlineMeshes.forEach((m) => {
+      m.visible = showHull;
+    });
+
+    entry.accentMats.forEach((a) => {
+      if (isIncidentNode) {
+        a.mat.color.setHex(0xf87171);
+        a.mat.opacity = 1;
+        if (a.mat.emissive) a.mat.emissive.setHex(0xf87171);
+      } else if (showGreenOutline) {
+        a.mat.color.setHex(0x34d399);
+        a.mat.opacity = 1;
+        if (a.mat.emissive) a.mat.emissive.setHex(0x34d399);
+      } else {
+        a.mat.color.setHex(a.defaultColor);
+        a.mat.opacity = a.defaultOpacity;
+        if (a.mat.emissive && a.defaultEmissive !== undefined) {
+          a.mat.emissive.setHex(a.defaultEmissive);
+        }
+      }
+    });
 
     if (isIncidentNode) {
       entry.baseMat.emissive.setHex(0x991b1b);
       entry.baseMat.emissiveIntensity = 0.9;
-    } else if (isFocused) {
-      entry.baseMat.emissive.setHex(0x3a2e19);
-      entry.baseMat.emissiveIntensity = 0.55;
     } else {
       entry.baseMat.emissive.setHex(0x0b1224);
       entry.baseMat.emissiveIntensity = 0.25;
@@ -1614,6 +1712,7 @@ function applyNodeHighlight() {
 
 function selectTourStop(idx) {
   currentTourIndex = (idx + TOUR_STOPS.length) % TOUR_STOPS.length;
+  isSectionSelected = true;
   selectedNodeId = null;
 
   tourTabs.forEach((tab, i) => {
@@ -1630,10 +1729,22 @@ function selectTourStop(idx) {
   setStatus(stop.presenter.split(' · ')[0], stop.presenter.split(' · ')[1] || 'Section view');
 }
 
+function clearSelection() {
+  isSectionSelected = false;
+  selectedNodeId = null;
+  tourTabs.forEach((tab) => tab.setAttribute('aria-selected', 'false'));
+  closeInspector();
+  applyNodeHighlight();
+  flyCamera(FULL_VIEW_CAM, FULL_VIEW_TARGET);
+  setStatus('Full Diagram', 'All containers visible · click any tab or 3D container to focus');
+}
+
 function selectNode(nodeId) {
   const entry = nodeMap.get(nodeId);
   if (!entry) return;
+  isSectionSelected = false;
   selectedNodeId = nodeId;
+  tourTabs.forEach((tab) => tab.setAttribute('aria-selected', 'false'));
   const p = entry.data.pos;
   flyCamera([p[0] + 6.4, p[1] + 5.6, p[2] + 7.6], [p[0], p[1] + 1.0, p[2]]);
   renderNodePanel(nodeId);
@@ -1658,6 +1769,7 @@ function setScaleMode(mode) {
     });
   });
 
+  applyNodeHighlight();
   if (selectedNodeId) renderNodePanel(selectedNodeId);
 
   const summaryByMode = {
@@ -1760,7 +1872,15 @@ canvas.addEventListener('pointerup', (e) => {
 
 /* === EVENT WIRING === */
 tourTabs.forEach((tab) => {
-  tab.addEventListener('click', () => selectTourStop(Number(tab.dataset.tour)));
+  tab.addEventListener('click', () => {
+    const idx = Number(tab.dataset.tour);
+    const inspectorOpen = !inspector.classList.contains('collapsed');
+    if (isSectionSelected && !selectedNodeId && idx === currentTourIndex && inspectorOpen) {
+      clearSelection();
+    } else {
+      selectTourStop(idx);
+    }
+  });
 });
 
 scaleBtns.forEach((btn) => {
@@ -1770,11 +1890,22 @@ scaleBtns.forEach((btn) => {
 document.getElementById('prevTourBtn').addEventListener('click', () => selectTourStop(currentTourIndex - 1));
 document.getElementById('nextTourBtn').addEventListener('click', () => selectTourStop(currentTourIndex + 1));
 document.getElementById('closePanelBtn').addEventListener('click', closeInspector);
-reopenPanelBtn.addEventListener('click', openInspector);
+reopenPanelBtn.addEventListener('click', () => {
+  if (!isSectionSelected && !selectedNodeId) {
+    selectTourStop(currentTourIndex);
+  } else {
+    openInspector();
+  }
+});
 document.getElementById('resetCamBtn').addEventListener('click', () => {
-  const stop = TOUR_STOPS[currentTourIndex];
-  flyCamera(stop.camPos, stop.target);
-  setStatus('Camera Reset', 'Centered on active section');
+  if (isSectionSelected) {
+    const stop = TOUR_STOPS[currentTourIndex];
+    flyCamera(stop.camPos, stop.target);
+    setStatus('Camera Reset', 'Centered on active section');
+  } else {
+    flyCamera(FULL_VIEW_CAM, FULL_VIEW_TARGET);
+    setStatus('Camera Reset', 'Centered on full 3D diagram');
+  }
 });
 
 document.addEventListener('keydown', (e) => {
@@ -1785,8 +1916,12 @@ document.addEventListener('keydown', (e) => {
   } else if (e.key === 'ArrowLeft') {
     selectTourStop(currentTourIndex - 1);
   } else if (e.key === 'r' || e.key === 'R') {
-    const stop = TOUR_STOPS[currentTourIndex];
-    flyCamera(stop.camPos, stop.target);
+    if (isSectionSelected) {
+      const stop = TOUR_STOPS[currentTourIndex];
+      flyCamera(stop.camPos, stop.target);
+    } else {
+      flyCamera(FULL_VIEW_CAM, FULL_VIEW_TARGET);
+    }
   } else if (e.key === 'Escape') {
     closeInspector();
   }
