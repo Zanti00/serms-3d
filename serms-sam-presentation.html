@@ -1,0 +1,2472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SERMS — INTE 403 Final Project Presentation (BSIT 4 - 1)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&display=swap" rel="stylesheet">
+<style>
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls,
+    .deck-progress,
+    .edit-hotzone,
+    .edit-toggle,
+    .edit-toolbar,
+    .jump-drawer {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* ===========================================
+   SIGNAL DESIGN SYSTEM TOKENS (1920×1080)
+   Edit :root variables to customize palette or typography.
+   =========================================== */
+:root {
+    /* Surfaces */
+    --stage-bg: #111728;
+    --navy: #1C2644;
+    --navy-alt: #232F55;
+    --cream: #F0ECE3;
+    --cream-alt: #E6E0D4;
+
+    /* Foregrounds */
+    --text-warm: #E2DCD0;
+    --text-muted-dark: #93A0B4;
+    --text-hint-dark: #687791;
+    --ink: #1A2030;
+    --text-muted-light: #525B6B;
+    --text-hint-light: #767E8C;
+
+    /* Single Antique Gold Accent */
+    --gold: #C8A870;
+    --gold-light: #8F6D31; /* Projector-safe AA contrast on cream paper */
+
+    /* Hairlines */
+    --border-dark: #2E3D5C;
+    --border-light: #CAC4B4;
+
+    /* Typography Ladder */
+    --font-serif: 'Source Serif 4', Georgia, serif;
+    --font-sans: 'DM Sans', system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+
+    /* Motion */
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-fast: cubic-bezier(0.7, 0, 0.84, 0);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+/* ===========================================
+   DUAL SURFACE SYSTEM (NAVY & CREAM)
+   =========================================== */
+.slide.dark {
+    --slide-bg: var(--navy);
+    --surface-alt: var(--navy-alt);
+    --fg: var(--text-warm);
+    --fg-muted: var(--text-muted-dark);
+    --fg-hint: var(--text-hint-dark);
+    --accent: var(--gold);
+    --accent-rule: var(--gold);
+    --rule: var(--border-dark);
+    background-color: var(--navy);
+    color: var(--fg);
+}
+
+/* Signature 80px × 80px architectural grid fingerprint on dark slides */
+.slide.dark::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(226, 220, 208, 0.036) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(226, 220, 208, 0.036) 1px, transparent 1px);
+    background-size: 80px 80px;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.slide.light {
+    --slide-bg: var(--cream);
+    --surface-alt: var(--cream-alt);
+    --fg: var(--ink);
+    --fg-muted: var(--text-muted-light);
+    --fg-hint: var(--text-hint-light);
+    --accent: var(--gold-light);
+    --accent-rule: var(--gold);
+    --rule: var(--border-light);
+    background-color: var(--cream);
+    color: var(--fg);
+}
+
+/* ===========================================
+   SLIDE FRAME & CHROME ARCHITECTURE
+   =========================================== */
+.slide-frame {
+    position: relative;
+    z-index: 1;
+    width: 1920px;
+    height: 1080px;
+    padding: 58px 128px 54px;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    font-family: var(--font-sans);
+}
+
+.slide-frame.cover-frame {
+    padding: 64px 120px 104px;
+}
+
+.chrome-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+}
+
+.chrome-section {
+    color: var(--accent);
+}
+
+.chrome-presenter {
+    color: var(--fg);
+}
+
+.foot-bar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding-top: 18px;
+    border-top: 1px solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--fg-hint);
+}
+
+.foot-bar .foot-num {
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+}
+
+.slide-body {
+    padding: 38px 0 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 0;
+}
+
+/* ===========================================
+   SIGNAL TYPOGRAPHY & SIGNATURE TREATMENTS
+   =========================================== */
+h1, h2, h3 {
+    font-family: var(--font-serif);
+    color: var(--fg);
+    margin: 0;
+}
+
+.display-title {
+    font-size: 112px;
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+}
+
+.chapter-title {
+    font-size: 86px;
+    font-weight: 600;
+    line-height: 1.07;
+    letter-spacing: -0.015em;
+}
+
+.slide-h2 {
+    font-size: 56px;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.012em;
+}
+
+.slide-h3 {
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 1.26;
+}
+
+/* Signature Signal Moment: Roman + Italic Gold Serif inside Headlines */
+h1 em,
+h2 em,
+h3 em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: inherit;
+    color: var(--accent);
+}
+
+.lead {
+    font-family: var(--font-sans);
+    font-size: 26px;
+    font-weight: 400;
+    line-height: 1.54;
+    color: var(--fg-muted);
+    margin: 0;
+}
+
+.body-text {
+    font-family: var(--font-sans);
+    font-size: 21px;
+    font-weight: 400;
+    line-height: 1.56;
+    color: var(--fg-muted);
+    margin: 0;
+}
+
+/* Signature Signal Body Emphasis: Switches to Italic Serif in Gold */
+.lead em,
+.body-text em,
+.dash-list li em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--accent);
+    font-size: 1.05em;
+}
+
+.mono-meta {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fg-hint);
+    margin: 0;
+}
+
+.mono-code-inline {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    color: var(--fg);
+}
+
+/* Signal Em-Dash Gold Bullet List */
+.dash-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.dash-list li {
+    display: block;
+    position: relative;
+    padding-left: 32px;
+    font-size: 22px;
+    line-height: 1.54;
+    color: var(--fg);
+}
+
+.dash-list li::before {
+    content: "—";
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-family: var(--font-mono);
+    color: var(--accent);
+    font-weight: 500;
+    line-height: 1.54;
+}
+
+/* Statistical Gold Serif Numeral */
+.stat-value {
+    font-family: var(--font-serif);
+    font-size: 76px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    margin: 0;
+}
+
+/* ===========================================
+   SLIDE-SPECIFIC EDITORIAL LAYOUTS
+   =========================================== */
+
+/* Slide 1: Cover Spread */
+.cover-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: 17px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+}
+
+.cover-top .course-code {
+    color: var(--accent);
+}
+
+.cover-middle {
+    display: grid;
+    grid-template-columns: 1fr 440px;
+    gap: 84px;
+    align-items: center;
+}
+
+.cover-headline-col {
+    padding-right: 48px;
+    border-right: 1px solid var(--rule);
+}
+
+.cover-gold-bar {
+    width: 72px;
+    height: 2px;
+    background: var(--gold);
+    margin-bottom: 36px;
+}
+
+.cover-lead {
+    margin-top: 34px;
+    max-width: 960px;
+    font-size: 27px;
+    line-height: 1.52;
+    color: var(--fg-muted);
+}
+
+.briefing-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+}
+
+.briefing-row {
+    border-top: 1px solid var(--rule);
+    padding-top: 18px;
+}
+
+.briefing-row:first-child {
+    border-top-color: var(--gold);
+}
+
+.briefing-label {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--fg-hint);
+    margin: 0 0 8px;
+}
+
+.briefing-value {
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--fg);
+    margin: 0;
+    line-height: 1.32;
+}
+
+.briefing-value.mono-gold {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    color: var(--gold);
+}
+
+.roster-grid {
+    border-top: 1px solid var(--rule);
+    padding-top: 26px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 28px;
+}
+
+.roster-name {
+    font-family: var(--font-serif);
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--fg);
+    margin: 0 0 6px;
+    line-height: 1.2;
+}
+
+.roster-role {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    margin: 0;
+}
+
+/* Slide 2: Asymmetric Editorial + Stat Ledger */
+.split-editorial {
+    display: grid;
+    grid-template-columns: 1.22fr 0.78fr;
+    gap: 88px;
+    align-items: start;
+}
+
+.stat-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding-top: 8px;
+}
+
+.stat-tile {
+    border-top: 1px solid var(--rule);
+    padding-top: 22px;
+}
+
+.stat-tile:first-child {
+    border-top: 2px solid var(--accent-rule);
+}
+
+.stat-label {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--fg);
+    margin: 10px 0 6px;
+}
+
+/* Slide 3 & 9: Architectural SVG Stage */
+.diagram-stage {
+    margin-top: 28px;
+    border: 1px solid var(--rule);
+    background: rgba(35, 47, 85, 0.55);
+    padding: 28px 34px;
+}
+
+.diagram-caption-row {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 36px;
+    border-top: 1px solid var(--rule);
+    padding-top: 20px;
+}
+
+/* Slide 4: Two-Column Comparison */
+.compare-grid {
+    margin-top: 34px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--rule);
+}
+
+.compare-col {
+    padding: 36px 56px 24px 0;
+    border-right: 1px solid var(--rule);
+}
+
+.compare-col.selected {
+    padding: 36px 0 24px 56px;
+    border-right: none;
+    border-top: 2px solid var(--accent-rule);
+    margin-top: -1px;
+}
+
+/* Slide 5 & 14: 4-Step Horizontal Process Strip */
+.process-grid {
+    margin-top: 40px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 34px;
+}
+
+.process-step {
+    border-top: 2px solid var(--accent-rule);
+    padding-top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.step-num {
+    font-family: var(--font-serif);
+    font-size: 46px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+}
+
+.command-strip {
+    margin-top: 42px;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    background: var(--surface-alt);
+    padding: 20px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 20px;
+    color: var(--fg);
+}
+
+.command-strip .cmd-prompt {
+    color: var(--accent);
+    margin-right: 12px;
+}
+
+/* Slide 6: Sizing Table + Security Column */
+.table-split {
+    margin-top: 30px;
+    display: grid;
+    grid-template-columns: 1.38fr 0.62fr;
+    gap: 64px;
+    align-items: start;
+}
+
+.signal-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 20px;
+}
+
+.signal-table th {
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--accent);
+    padding: 0 16px 14px 0;
+    border-bottom: 2px solid var(--accent-rule);
+}
+
+.signal-table td {
+    padding: 18px 16px 18px 0;
+    border-bottom: 1px solid var(--rule);
+    color: var(--fg);
+    vertical-align: top;
+    font-variant-numeric: tabular-nums;
+}
+
+.signal-table td.mono-cell {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    color: var(--ink);
+    font-weight: 500;
+}
+
+.signal-table td.muted-cell {
+    color: var(--fg-muted);
+    font-size: 18px;
+}
+
+.sidebar-panel {
+    border-left: 1px solid var(--rule);
+    padding-left: 44px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* Slide 7: 3-Column Power Profiles + Rotation Strip */
+.three-col-grid {
+    margin-top: 34px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 44px;
+}
+
+.mode-column {
+    border-top: 1px solid var(--rule);
+    padding-top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.mode-column.highlight {
+    border-top: 2px solid var(--gold);
+}
+
+.mode-metric {
+    font-family: var(--font-serif);
+    font-size: 48px;
+    font-weight: 600;
+    line-height: 1.05;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+}
+
+.rotation-banner {
+    margin-top: 40px;
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--gold);
+    background: var(--navy-alt);
+    padding: 26px 34px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 36px;
+    align-items: center;
+}
+
+/* Slide 8: 3-Layer Backup Architecture + Cadence */
+.backup-split {
+    margin-top: 32px;
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 68px;
+    align-items: start;
+}
+
+.layer-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.layer-band {
+    border-left: 3px solid var(--accent-rule);
+    border-top: 1px solid var(--rule);
+    border-right: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    background: var(--cream-alt);
+    padding: 22px 28px;
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    gap: 24px;
+    align-items: center;
+}
+
+.cadence-box {
+    border-top: 2px solid var(--accent-rule);
+    padding-top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.cadence-item {
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 18px;
+}
+
+.cadence-item:last-child {
+    border-bottom: none;
+}
+
+/* Slide 10 & 11: Editorial Code & Log Terminals */
+.code-split {
+    margin-top: 34px;
+    display: grid;
+    grid-template-columns: 1.22fr 0.78fr;
+    gap: 56px;
+    align-items: start;
+}
+
+.terminal-panel {
+    background: var(--navy);
+    color: var(--text-warm);
+    border: 1px solid var(--border-dark);
+    border-top: 2px solid var(--gold);
+    padding: 28px 32px;
+    font-family: var(--font-mono);
+}
+
+.slide.dark .terminal-panel {
+    background: #141C33;
+}
+
+.terminal-header {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border-dark);
+    font-size: 14px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+}
+
+.code-block {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 18px;
+    line-height: 1.66;
+    color: var(--text-warm);
+    white-space: pre-wrap;
+}
+
+.code-block .tok-kw { color: var(--gold); }
+.code-block .tok-dim { color: var(--text-muted-dark); }
+.code-block .tok-err { color: #E8927C; }
+
+.signal-thresholds {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.threshold-row {
+    border-top: 1px solid var(--rule);
+    padding-top: 18px;
+}
+
+.threshold-row:first-child {
+    border-top: 2px solid var(--accent-rule);
+}
+
+/* Slide 12: Signal Vertical Timeline Spine */
+.recovery-layout {
+    margin-top: 30px;
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 72px;
+    align-items: start;
+}
+
+.vt-list {
+    position: relative;
+    padding-left: 44px;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+}
+
+.vt-list::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 12px;
+    bottom: 14px;
+    width: 1px;
+    background: var(--rule);
+}
+
+.vt-entry {
+    position: relative;
+}
+
+.vt-entry::before {
+    content: "";
+    position: absolute;
+    left: -44px;
+    top: 9px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+}
+
+.vt-title {
+    font-family: var(--font-serif);
+    font-size: 30px;
+    font-weight: 600;
+    color: var(--fg);
+    margin: 0 0 6px;
+    line-height: 1.22;
+}
+
+/* Slide 13: RBAC Roles Matrix */
+.rbac-grid {
+    margin-top: 36px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+}
+
+.rbac-col {
+    padding: 34px 36px 34px 0;
+    border-right: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.rbac-col:nth-child(2) {
+    padding: 34px 36px;
+}
+
+.rbac-col:last-child {
+    padding: 34px 0 34px 36px;
+    border-right: none;
+}
+
+/* Slide 15: Closing Spread */
+.closing-center {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 28px;
+    max-width: 1380px;
+}
+
+.closing-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    font-family: var(--font-mono);
+    font-size: 18px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-top: 14px;
+}
+
+/* ===========================================
+   STAGGERED ENTRANCE ANIMATIONS
+   Triggered via .visible on active .slide
+   =========================================== */
+.reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+        opacity 340ms var(--ease-out-expo),
+        transform 340ms var(--ease-out-expo);
+}
+
+.slide.visible .reveal {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.slide.visible .r1 { transition-delay: 35ms; }
+.slide.visible .r2 { transition-delay: 80ms; }
+.slide.visible .r3 { transition-delay: 125ms; }
+.slide.visible .r4 { transition-delay: 170ms; }
+.slide.visible .r5 { transition-delay: 215ms; }
+.slide.visible .r6 { transition-delay: 260ms; }
+
+/* ===========================================
+   EXTERNAL DECK CONTROLS & INLINE EDITING UI
+   Lives outside .deck-stage so it never shifts slide layout.
+   =========================================== */
+.deck-progress {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: rgba(200, 168, 112, 0.16);
+    z-index: 1001;
+    pointer-events: none;
+}
+
+.deck-progress-bar {
+    height: 100%;
+    width: 100%;
+    background: var(--gold);
+    transform-origin: left center;
+    transform: scaleX(0.066);
+    transition: transform 240ms var(--ease-out-expo);
+}
+
+.deck-controls {
+    bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    background: rgba(17, 23, 40, 0.92);
+    border: 1px solid #2E3D5C;
+    padding: 2px 6px;
+    opacity: 0.18;
+    transition: opacity 180ms var(--ease-out-expo);
+    font-family: var(--font-mono);
+}
+
+.deck-controls:hover,
+.deck-controls:focus-within {
+    opacity: 1;
+}
+
+.ctrl-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: none;
+    background: transparent;
+    color: var(--text-warm);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 140ms var(--ease-out-expo), color 140ms var(--ease-out-expo);
+}
+
+.ctrl-btn:hover,
+.ctrl-btn:focus-visible {
+    background: rgba(200, 168, 112, 0.14);
+    color: var(--gold);
+    outline: none;
+}
+
+.ctrl-counter {
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+    min-width: 88px;
+    white-space: nowrap;
+}
+
+/* Slide Jump Drawer (origin-aware from controls bar) */
+.jump-drawer {
+    position: fixed;
+    left: 50%;
+    bottom: 84px;
+    width: min(560px, calc(100vw - 32px));
+    max-height: 62vh;
+    overflow-y: auto;
+    background: #141C33;
+    border: 1px solid #2E3D5C;
+    border-top: 2px solid var(--gold);
+    padding: 14px 0;
+    z-index: 1002;
+    transform-origin: bottom center;
+    transform: translateX(-50%) scale(0.96) translateY(8px);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+        opacity 130ms var(--ease-in-fast),
+        transform 130ms var(--ease-in-fast);
+}
+
+.jump-drawer.open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(-50%) scale(1) translateY(0);
+    transition:
+        opacity 210ms var(--ease-out-expo),
+        transform 210ms var(--ease-out-expo);
+}
+
+.jump-item {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid rgba(46, 61, 92, 0.65);
+    background: transparent;
+    color: var(--text-warm);
+    padding: 12px 20px;
+    text-align: left;
+    display: grid;
+    grid-template-columns: 44px 1fr auto;
+    gap: 12px;
+    align-items: center;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    transition: background-color 140ms var(--ease-out-expo);
+}
+
+.jump-item:last-child { border-bottom: none; }
+
+.jump-item:hover,
+.jump-item.current {
+    background: rgba(200, 168, 112, 0.14);
+}
+
+.jump-num {
+    font-family: var(--font-mono);
+    color: var(--gold);
+    font-size: 13px;
+}
+
+.jump-who {
+    font-family: var(--font-mono);
+    color: var(--text-muted-dark);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+/* Inline Editing Hotzone & Controls (JS-controlled hover per template rules) */
+.edit-hotzone {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 80px;
+    height: 80px;
+    z-index: 10000;
+    cursor: pointer;
+}
+
+.edit-toggle {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--gold);
+    background: rgba(20, 28, 51, 0.94);
+    color: var(--gold);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 220ms var(--ease-out-expo), background-color 140ms var(--ease-out-expo);
+    z-index: 10001;
+}
+
+.edit-toggle.show,
+.edit-toggle.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.edit-toggle.active {
+    background: var(--gold);
+    color: var(--navy);
+}
+
+.edit-toolbar {
+    position: fixed;
+    top: 16px;
+    left: 124px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(20, 28, 51, 0.96);
+    border: 1px solid #2E3D5C;
+    padding: 4px 8px;
+    z-index: 10001;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-6px);
+    transition: opacity 160ms var(--ease-out-expo), transform 160ms var(--ease-out-expo);
+}
+
+.edit-toolbar.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+.edit-status {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-muted-dark);
+    padding: 0 8px;
+}
+
+body.edit-mode [contenteditable="true"] {
+    outline: 1px dashed rgba(200, 168, 112, 0.72);
+    outline-offset: 4px;
+    cursor: text;
+}
+
+body.edit-mode [contenteditable="true"]:focus {
+    outline: 2px solid var(--gold);
+}
+</style>
+</head>
+<body>
+
+<!-- Inline Editor Hotzone & Toolbar -->
+<div class="edit-hotzone" id="editHotzone" aria-hidden="true"></div>
+<button class="edit-toggle" id="editToggle" type="button" title="Toggle inline editing (E)">Edit</button>
+<div class="edit-toolbar" id="editToolbar" role="toolbar" aria-label="Inline editing actions">
+    <button class="ctrl-btn" id="saveEditsBtn" type="button">Save (Ctrl+S)</button>
+    <button class="ctrl-btn" id="exportHtmlBtn" type="button">Download HTML</button>
+    <button class="ctrl-btn" id="resetEditsBtn" type="button">Reset</button>
+    <span class="edit-status" id="editStatus" aria-live="polite">Click any text to edit</span>
+</div>
+
+<!-- Fixed 16:9 Presentation Stage -->
+<div class="deck-viewport">
+    <main class="deck-stage" id="deckStage">
+
+        <!-- =======================================================
+             SLIDE 01: COVER (NAVY)
+             ======================================================= -->
+        <section class="slide dark active visible" data-title="Cover — SERMS Final Project" data-presenter="All Presenters">
+            <div class="slide-frame cover-frame">
+                <header class="cover-top reveal r1">
+                    <span class="course-code">INTE 403 · System Administration and Maintenance</span>
+                    <span>Polytechnic University of the Philippines · BSIT 4 - 1</span>
+                    <span>Week 18 Final Project</span>
+                </header>
+
+                <div class="cover-middle">
+                    <div class="cover-headline-col">
+                        <div class="cover-gold-bar reveal r1"></div>
+                        <h1 class="display-title reveal r2">Deploying <em>SERMS</em> to Production</h1>
+                        <p class="cover-lead reveal r3">Smart Expense Reimbursement Management System for Scientific Biotech Specialties Inc., engineered with <em>Bicep Infrastructure as Code</em> on Microsoft Azure Container Apps.</p>
+                    </div>
+
+                    <aside class="briefing-stack reveal r4">
+                        <div class="briefing-row">
+                            <p class="briefing-label">Production Front Door</p>
+                            <p class="briefing-value mono-gold">https://sbsi.tech/serms</p>
+                        </div>
+                        <div class="briefing-row">
+                            <p class="briefing-label">Target Environment</p>
+                            <p class="briefing-value">Azure Container Apps · East Asia</p>
+                        </div>
+                        <div class="briefing-row">
+                            <p class="briefing-label">Delivery &amp; Telemetry</p>
+                            <p class="briefing-value">GitHub Actions · GHCR · Log Analytics</p>
+                        </div>
+                    </aside>
+                </div>
+
+                <footer class="roster-grid reveal r5">
+                    <div>
+                        <p class="roster-name">Matt Janli Paraiso</p>
+                        <p class="roster-role">01 · Introduction</p>
+                    </div>
+                    <div>
+                        <p class="roster-name">Adrian Rivera</p>
+                        <p class="roster-role">02 · Deployment Plan</p>
+                    </div>
+                    <div>
+                        <p class="roster-name">Cristian Cruz</p>
+                        <p class="roster-role">03 · Maintenance &amp; Backup</p>
+                    </div>
+                    <div>
+                        <p class="roster-name">Mobaraq Camar</p>
+                        <p class="roster-role">04 · Monitoring &amp; 05 · Recovery</p>
+                    </div>
+                    <div>
+                        <p class="roster-name">Kyle Laguitan</p>
+                        <p class="roster-role">06 · Live Demo</p>
+                    </div>
+                </footer>
+            </div>
+        </section>
+
+        <!-- =======================================================
+             SLIDE 02: INTRODUCTION — OVERVIEW & PURPOSE (CREAM)
+             ======================================================= -->
+        <section class="slide light" data-title="01 · System Overview & Purpose" data-presenter="Matt Janli Paraiso">
+            <div class="slide-frame">
+                <header class="chrome-bar">
+                    <span class="chrome-section">01 · Introduction</span>
+                    <span class="chrome-presenter">Matt Janli Paraiso</span>
+                </header>
+
+                <div class="slide-body">
+                    <div class="split-editorial">
+                        <div>
+                            <h2 class="slide-h2 reveal r1">Replacing manual receipt bottlenecks with <em>SERMS</em></h2>
+                            <p class="lead reveal r2" style="margin-top: 24px;">Field and office staff previously submitted paper receipts and spreadsheets, delaying cash advance liquidations and finance audits.</p>
+
+                            <ul class="dash-list reveal r3" style="margin-top: 34px;">
+                                <li>Centralizes <em>cash advances</em> and expense reimbursement claims behind one corporate SSO login.</li>
+                                <li>Extracts vendor, date, and line totals automatically through an integrated <em>AI OCR pipeline</em>.</li>
+                                <li>Routes claims across employee, finance approver, and administrator workflows with audit-ready storage.</li>
+                            </ul>
+                        </div>
+
+                        <aside class="stat-stack reveal r4">
+                            <div class="stat-tile">
+                                <p class="stat-value">5</p>
+                                <p class="stat-label">Core Application Containers</p>
+                            </div>
+                            <div class="stat-tile">
+                                <p class="stat-value">1</p>
+                                <p class="stat-label">Unified Front-Door Domain</p>
+                            </div>
+                            <div class="stat-tile">
+                                <p class="stat-value">$100</p>
+                                <p class="stat-label">Azure for Students Budget</p>
+                            </div>
+                        </aside>
+                    </div>
+                </div>
+
+                <footer class="foot-bar">
+                    <span class="foot-num">02 / 15</span>
+                </footer>
+            </div>
+        </section>
+
+        <!-- =======================================================
+             SLIDE 03: INTRODUCTION — ECOSYSTEM ARCHITECTURE (NAVY)
+             ======================================================= -->
+        <section class="slide dark" data-title="01 · SERMS Cloud Ecosystem Architecture" data-presenter="Matt Janli Paraiso">
+            <div class="slide-frame">
+                <header class="chrome-bar">
+                    <span class="chrome-section">01 · Introduction</span>
+                    <span class="chrome-presenter">Matt Janli Paraiso</span>
+                </header>
+
+                <div class="slide-body">
+                    <h2 class="slide-h2 reveal r1">How SERMS operates inside the <em>SBSI</em> cloud stack</h2>
+
+                    <div class="diagram-stage reveal r2">
+                        <svg viewBox="0 0 1600 440" width="100%" height="440" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SERMS production architecture diagram showing auth-proxy, serms-web, serms-api, serms-worker, ocr pipeline, shared databases, Supabase S3, and Brevo">
+                            <!-- Connection Paths -->
+                            <path d="M226 105 L306 105" stroke="#C8A870" stroke-width="2"/>
+                            <path d="M594 105 L654 105 L654 66 L700 66" stroke="#C8A870" stroke-width="1.6"/>
+                            <path d="M594 105 L700 174" stroke="#C8A870" stroke-width="1.6"/>
+                            <path d="M450 160 L450 225" stroke="#8A96A8" stroke-width="1.5" stroke-dasharray="5 5"/>
+                            <path d="M1006 174 L1076 174" stroke="#C8A870" stroke-width="1.6"/>
+                            <path d="M853 224 L853 278" stroke="#8A96A8" stroke-width="1.5"/>
+                            <path d="M1226 224 L1226 278" stroke="#C8A870" stroke-width="1.5"/>
+                            <path d="M853 368 L853 384" stroke="#2E3D5C" stroke-width="1.5"/>
+                            <path d="M1226 368 L1226 384" stroke="#2E3D5C" stroke-width="1.5"/>
+                            <path d="M450 330 L450 384" stroke="#2E3D5C" stroke-width="1.5"/>
+                            <path d="M1376 174 L1412 174" stroke="#8A96A8" stroke-width="1.5" stroke-dasharray="5 5"/>
+
+                            <!-- Client / Front Door -->
+                            <rect x="16" y="50" width="210" height="110" fill="#1C2644" stroke="#C8A870" stroke-width="1.8"/>
+                            <text x="36" y="88" fill="#C8A870" font-family="IBM Plex Mono" font-size="14" letter-spacing="1.4">PUBLIC HTTPS</text>
+                            <text x="36" y="122" fill="#E2DCD0" font-family="Source Serif 4" font-size="27" font-weight="600">sbsi.tech</text>
+                            <text x="36" y="146" fill="#93A0B4" font-family="DM Sans" font-size="15">TLS 1.2+ / SNI</text>
+
+                            <!-- Nginx auth-proxy -->
+                            <rect x="306" y="50" width="288" height="110" fill="#232F55" stroke="#C8A870" stroke-width="1.8"/>
+                            <text x="328" y="88" fill="#C8A870" font-family="IBM Plex Mono" font-size="14" letter-spacing="1.4">REVERSE PROXY :5173</text>
+                            <text x="328" y="122" fill="#E2DCD0" font-family="Source Serif 4" font-size="27" font-weight="600">auth-proxy</text>
+                            <text x="328" y="146" fill="#93A0B4" font-family="DM Sans" font-size="15">Nginx + SSO Cookie Auth</text>
+
+                            <!-- Central Auth -->
+                            <rect x="306" y="225" width="288" height="105" fill="#1C2644" stroke="#2E3D5C" stroke-width="1.5"/>
+                            <text x="328" y="258" fill="#93A0B4" font-family="IBM Plex Mono" font-size="13" letter-spacing="1.4">CENTRAL SSO</text>
+                            <text x="328" y="290" fill="#E2DCD0" font-family="Source Serif 4" font-size="23" font-weight="600">auth-web &amp; auth-api</text>
+                            <text x="328" y="314" fill="#93A0B4" font-family="DM Sans" font-size="15">Vue 3 (:5000) · Laravel (:8000)</text>
+
+                            <!-- SERMS Web -->
+                            <rect x="700" y="16" width="306" height="96" fill="#1C2644" stroke="#2E3D5C" stroke-width="1.5"/>
+                            <text x="722" y="50" fill="#C8A870" font-family="IBM Plex Mono" font-size="13" letter-spacing="1.4">/serms/ · PORT 80</text>
+                            <text x="722" y="84" fill="#E2DCD0" font-family="Source Serif 4" font-size="25" font-weight="600">serms-web</text>
+                            <text x="984" y="84" text-anchor="end" fill="#93A0B4" font-family="DM Sans" font-size="15">Vue 3 SPA</text>
+
+                            <!-- SERMS API -->
+                            <rect x="700" y="124" width="306" height="100" fill="#232F55" stroke="#C8A870" stroke-width="1.6"/>
+                            <text x="722" y="158" fill="#C8A870" font-family="IBM Plex Mono" font-size="13" letter-spacing="1.4">/api/serms/ · PORT 8000</text>
+                            <text x="722" y="192" fill="#E2DCD0" font-family="Source Serif 4" font-size="25" font-weight="600">serms-api</text>
+                            <text x="984" y="192" text-anchor="end" fill="#93A0B4" font-family="DM Sans" font-size="15">Laravel 11</text>
+
+                            <!-- SERMS Worker -->
+                            <rect x="700" y="278" width="306" height="90" fill="#1C2644" stroke="#2E3D5C" stroke-width="1.5"/>
+                            <text x="722" y="310" fill="#93A0B4" font-family="IBM Plex Mono" font-size="13" letter-spacing="1.4">BACKGROUND QUEUE</text>
+                            <text x="722" y="344" fill="#E2DCD0" font-family="Source Serif 4" font-size="23" font-weight="600">serms-worker</text>
+                            <text x="984" y="344" text-anchor="end" fill="#93A0B4" font-family="DM Sans" font-size="14">artisan queue</text>
+
+                            <!-- OCR Pipeline -->
+                            <rect x="1076" y="124" width="300" height="100" fill="#1C2644" stroke="#C8A870" stroke-width="1.6"/>
+                            <text x="1098" y="158" fill="#C8A870" font-family="IBM Plex Mono" font-size="13" letter-spacing="1.4">INTERNAL · PORT 8010</text>
+                            <text x="1098" y="192" fill="#E2DCD0" font-family="Source Serif 4" font-size="25" font-weight="600">ocr-api</text>
+                            <text x="1354" y="192" text-anchor="end" fill="#93A0B4" font-family="DM Sans" font-size="15">FastAPI + Gemini</text>
+
+                            <!-- OCR Worker -->
+                            <rect x="1076" y="278" width="300" height="90" fill="#1C2644" stroke="#2E3D5C" stroke-width="1.5"/>
+                            <text x="1098" y="310" fill="#93A0B4" font-family="IBM Plex Mono" font-size="13" letter-spacing="1.4">KEDA REDIS SCALER</text>
+                            <text x="1098" y="344" fill="#E2DCD0" font-family="Source Serif 4" font-size="23" font-weight="600">ocr-worker</text>
+                            <text x="1354" y="344" text-anchor="end" fill="#93A0B4" font-family="DM Sans" font-size="14">Celery + OCR</text>
+
+                            <!-- External Services -->
+                            <rect x="1412" y="16" width="174" height="352" fill="#1C2644" stroke="#2E3D5C" stroke-width="1.5"/>
+                            <text x="1432" y="54" fill="#C8A870" font-family="IBM Plex Mono" font-size="13" letter-spacing="1.2">MANAGED</text>
+                            <text x="1432" y="102" fill="#E2DCD0" font-family="Source Serif 4" font-size="20" font-weight="600">Supabase S3</text>
+                            <text x="1432" y="126" fill="#93A0B4" font-family="DM Sans" font-size="14">cash_advances</text>
+                            <line x1="1432" y1="154" x2="1566" y2="154" stroke="#2E3D5C" stroke-width="1"/>
+                            <text x="1432" y="196" fill="#E2DCD0" font-family="Source Serif 4" font-size="20" font-weight="600">Gemini API</text>
+                            <text x="1432" y="220" fill="#93A0B4" font-family="DM Sans" font-size="14">3.5-flash-lite</text>
+                            <line x1="1432" y1="248" x2="1566" y2="248" stroke="#2E3D5C" stroke-width="1"/>
+                            <text x="1432" y="290" fill="#E2DCD0" font-family="Source Serif 4" font-size="20" font-weight="600">Brevo SMTP</text>
+                            <text x="1432" y="314" fill="#93A0B4" font-family="DM Sans" font-size="14">Email alerts</text>
+
+                            <!-- Private Shared Data Bus -->
+                            <rect x="16" y="384" width="1360" height="44" fill="#232F55" stroke="#2E3D5C" stroke-width="1.4"/>
+                            <text x="40" y="411" fill="#C8A870" font-family="IBM Plex Mono" font-size="14" letter-spacing="1.3">INTERNAL TCP VNET (10.0.0.0/23):</text>
+                            <text x="378" y="411" fill="#E2DCD0" font-family="IBM Plex Mono" font-size="15">shared-mysql :3306  ·  shared-redis :6379  ·  shared-postgres (pgvector) :5432  ·  shared-mongo :27017</text>
+                        </svg>
+                    </div>
+
+                    <div class="diagram-caption-row reveal r3">
+                        <div>
+                            <h3 class="slide-h3" style="font-size: 24px;">Frontend &amp; API</h3>
+                            <p class="body-text" style="margin-top: 6px;">Vue 3 SPA on Nginx paired with Laravel 11 REST API &amp; queue worker.</p>
+                        </div>
+                        <div>
+                            <h3 class="slide-h3" style="font-size: 24px;">AI Receipt Pipeline</h3>
+                            <p class="body-text" style="margin-top: 6px;">FastAPI + Celery extract receipt data via PaddleOCR &amp; Gemini API.</p>
+                        </div>
+                        <div>
+                            <h3 class="slide-h3" style="font-size: 24px;">Private Data Layer</h3>
+                            <p class="body-text" style="margin-top: 6px;">Databases stay internal inside VNet; receipts persist in Supabase S3.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="foot-bar">
+                    <span class="foot-num">03 / 15</span>
+                </footer>
+            </div>
+        </section>
+
+        <!-- =======================================================
+             SLIDE 04: DEPLOYMENT PLAN — WHY ACA + BICEP IAC (CREAM)
+             ======================================================= -->
+        <section class="slide light" data-title="02 · Why Azure Container Apps + Bicep IaC" data-presenter="Adrian Rivera">
+            <div class="slide-frame">
+                <header class="chrome-bar">
+                    <span class="chrome-section">02 · Deployment Plan and Method</span>
+                    <span class="chrome-presenter">Adrian Rivera</span>
+                </header>
+
+                <div class="slide-body">
+                    <h2 class="slide-h2 reveal r1">Why we chose <em>Azure Container Apps</em> over raw VMs</h2>
+
+                    <div class="compare-grid reveal r2">
+                        <div class="compare-col">
+                            <h3 class="slide-h3" style="margin: 0 0 26px;">Traditional Cloud VM (IaaS)</h3>
+                            <ul class="dash-list">
+                                <li>Bills 24/7 even when idle, rapidly draining the $100 student credit.</li>
+                                <li>Requires manual OS patching, Nginx setup, SSL renewal, and supervisor scripts.</li>
+                                <li>Prone to configuration drift when rebuilding on a new student subscription.</li>
+                            </ul>
+                        </div>
+
+                        <div class="compare-col selected">
+                            <h3 class="slide-h3" style="margin: 0 0 26px;"><em>ACA Consumption</em> + Bicep IaC</h3>
+                            <ul class="dash-list">
+                                <li>Scales web and APIs to <em>zero replicas</em> when idle, stretching $100 credits across the semester.</li>
+                                <li>Declarative modular templates (<span class="mono-code-inline">main.bicep</span>, <span class="mono-code-inline">serms.bicep</span>) guarantee repeatable zero-drift builds.</li>
+                                <li>Managed HTTPS, VNet isolation, and deterministic <span class="mono-code-inline">uniqueString()</span> naming enable one-command redeploys.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="foot-bar">
+                    <span class="foot-num">04 / 15</span>
+                </footer>
+            </div>
+        </section>
+
+        <!-- =======================================================
+             SLIDE 05: DEPLOYMENT PLAN — CI/CD & IAC PIPELINE (NAVY)
+             ======================================================= -->
+        <section class="slide dark" data-title="02 · Automated Delivery Pipeline" data-presenter="Adrian Rivera">
+            <div class="slide-frame">
+                <header class="chrome-bar">
+                    <span class="chrome-section">02 · Deployment Plan and Method</span>
+                    <span class="chrome-presenter">Adrian Rivera</span>
+                </header>
+
+                <div class="slide-body">
+                    <h2 class="slide-h2 reveal r1">Automated delivery from <em>git push</em> to East Asia</h2>
+
+                    <div class="process-grid reveal r2">
+                        <div class="process-step">
+                            <span class="step-num">01</span>
+                            <h3 class="slide-h3">Build &amp; Tag</h3>
+                            <p class="body-text">GitHub Actions builds Docker images and pushes both an immutable <em>commit SHA</em> and <span class="mono-code-inline">:latest</span> to GHCR.</p>
+                        </div>
+                        <div class="process-step">
+                            <span class="step-num">02</span>
+                            <h3 class="slide-h3">Validate IaC</h3>
+                            <p class="body-text"><span class="mono-code-inline">az bicep build</span> verifies <span class="mono-code-inline">main.bicep</span> and <span class="mono-code-inline">apps.bicep</span> with zero errors before touching Azure.</p>
+                        </div>
+                        <div class="process-step">
+                            <span class="step-num">03</span>
+                            <h3 class="slide-h3">OIDC Login</h3>
+                            <p class="body-text">Federated <em>passwordless OIDC</em> authenticates workflows to <span class="mono-code-inline">rg-capstone</span> without long-lived keys.</p>
+                        </div>
+                        <div class="process-step">
+                            <span class="step-num">04</span>
+                            <h3 class="slide-h3">Rolling Update</h3>
+                            <p class="body-text"><span class="mono-code-inline">az containerapp update</span> deploys the pinned SHA image and preserves live <span class="mono-code-inline">sbsi.tech</span> gateway routes.</p>
+                        </div>
+                    </div>
+
+                    <div class="command-strip reveal r3">
+                        <div>
+                            <span class="cmd-prompt">PS&gt;</span>.\scripts\deploy.ps1 -Module core -ScaleMode Serverless
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="foot-bar">
+                    <span class="foot-num">05 / 15</span>
+                </footer>
+            </div>
+        </section>
+
+        <!-- =======================================================
+             SLIDE 06: DEPLOYMENT PLAN — SIZING & SECURITY (CREAM)
+             ======================================================= -->
+        <section class="slide light" data-title="02 · Container Sizing & Security Boundaries" data-presenter="Adrian Rivera">
+            <div class="slide-frame">
+                <header class="chrome-bar">
+                    <span class="chrome-section">02 · Deployment Plan and Method</span>
+                    <span class="chrome-presenter">Adrian Rivera</span>
+                </header>
+
+                <div class="slide-body">
+                    <h2 class="slide-h2 reveal r1">Right-sized quotas and <em>zero-secret</em> isolation</h2>
+
+                    <div class="table-split reveal r2">
+                        <table class="signal-table">
+                            <thead>
+                                <tr>
+                                    <th>Container App</th>
+                                    <th>Compute</th>
+                                    <th>Replicas</th>
+                                    <th>Ingress &amp; Scaler</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="mono-cell">serms-web</td>
+                                    <td>0.25 vCPU · 0.5 GiB</td>
+                                    <td>0 – 3</td>
+                                    <td class="muted-cell">HTTP :80 · 20 concurrent reqs</td>
+                                </tr>
+                                <tr>
+                                    <td class="mono-cell">serms-api</td>
+                                    <td>0.50 vCPU · 1.0 GiB</td>
+                                    <td>0 – 2</td>
+                                    <td class="muted-cell">HTTP :8000 · 20 concurrent reqs</td>
+                                </tr>
+                                <tr>
+                                    <td class="mono-cell">serms-worker</td>
+                                    <td>0.25 vCPU · 0.5 GiB</td>
+                                    <td>0 – 2</td>
+                                    <td class="muted-cell">No ingress · DB queue worker</td>
+                                </tr>
+                                <tr>
+                                    <td class="mono-cell">ocr-api / worker</td>
+                                    <td>0.5 – 2.0 vCPU · 1 – 4 GiB</td>
+                                    <td>1 – 2</td>
+                                    <td class="muted-cell">Internal :8010 · KEDA Redis queue</td>
+                                </tr>
+                                <tr>
+                                    <td class="mono-cell">shared-mysql</td>
+                                    <td>0.50 vCPU · 1.0 GiB</td>
+                                    <td>1 (max 1)</td>
+                                    <td class="muted-cell">Internal TCP :3306 · Azure Files</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <aside class="sidebar-panel">
+                            <div>
+                                <h3 class="slide-h3" style="font-size: 25px;">Secret Hygiene</h3>
+                                <p class="body-text" style="margin-top: 8px;">All credentials use Bicep <em>@secure()</em> secret references; <span class="mono-code-inline">secrets.prod.json</span> is strictly git-ignored.</p>
+                            </div>
+                            <div style="border-top: 1px solid var(--rule); padding-top: 22px;">
+                                <h3 class="slide-h3" style="font-size: 25px;">VNet Isolation</h3>
+                                <p class="body-text" style="margin-top: 8px;">MySQL, Redis, Postgres, MongoDB, and OCR API expose <em>internal-only</em> endpoints inside <span class="mono-code-inline">10.0.0.0/23</span>.</p>
+                            </div>
+                            <div style="border-top: 1px solid var(--rule); padding-top: 22px;">
+                                <h3 class="slide-h3" style="font-size: 25px;">SNI &amp; TLS Edge</h3>
+                                <p class="body-text" style="margin-top: 8px;"><span class="mono-code-inline">auth-proxy</span> enforces HTTPS and <span class="mono-code-inline">proxy_ssl_server_name on</span> for clean upstream routing.</p>
+                            </div>
+                        </aside>
+                    </div>
+                </div>
+
+                <footer class="foot-bar">
+                    <span class="foot-num">06 / 15</span>
+                </footer>
+            </div>
+        </section>
+
+        <!-- =======================================================
+             SLIDE 07: MAINTENANCE — SCALING & ACCOUNT ROTATION (NAVY)
+             ======================================================= -->
+        <section class="slide dark" data-title="03 · Power Profiles & Account Rotation" data-presenter="Cristian Cruz">
+            <div class="slide-frame">
+                <header class="chrome-bar">
+                    <span class="chrome-section">03 · Maintenance and Backup Plan</span>
+                    <span class="chrome-presenter">Cristian Cruz</span>
+                </header>
+
+                <div class="slide-body">
+                    <h2 class="slide-h2 reveal r1">Power profiles and <em>zero-edit</em> account rotation</h2>
+
+                    <div class="three-col-grid reveal r2">
+                        <div class="mode-column">
+                            <p class="mode-metric">Serverless</p>
+                            <p class="body-text">Web, APIs, and workers scale to <em>0 replicas</em> when idle; shared databases stay at 1 for instant access.</p>
+                        </div>
+                        <div class="mode-column highlight">
+                            <p class="mode-metric">WarmDemo</p>
+                            <p class="body-text">Pins every active container to <em>minReplicas = 1</em> 10 minutes before live defense to eliminate cold starts.</p>
+                        </div>
+                        <div class="mode-column">
+                            <p class="mode-metric">SleepAll</p>
+                            <p class="body-text">Scales all containers including databases to 0 for <em>$0.00/hr</em> overnight burn once Azure Files volumes are attached.</p>
+                        </div>
+                    </div>
+
+                    <div class="rotation-banner reveal r3">
+                        <div>
+                            <p class="lead" style="color: var(--text-warm);">Deterministic <span class="mono-code-inline">uniqueString(subscriptionId, rgId)</span> naming rotates onto a fresh <em>$100 student account</em> without editing Bicep files.</p>
+                        </div>
+                        <div style="text-align: right;">
+                            <p class="mono-code-inline" style="font-size: 18px; color: var(--gold); margin: 0;">deploy.ps1 -SwitchAccount -UseDeviceCode</p>
+                            <p class="mono-code-inline" style="font-size: 16px; color: var(--text-muted-dark); margin: 8px 0 0;">teardown.ps1 -Resource rg-capstone</p>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="foot-bar">
+                    <span class="foot-num">07 / 15</span>
+                </footer>
+            </div>
+        </section>
+
+        <!-- =======================================================
+             SLIDE 08: MAINTENANCE — PERSISTENCE & BACKUPS (CREAM)
+             ======================================================= -->
+        <section class="slide light" data-title="03 · Database Persistence & Backup Strategy" data-presenter="Cristian Cruz">
+            <div class="slide-frame">
+                <header class="chrome-bar">
+                    <span class="chrome-section">03 · Maintenance and Backup Plan</span>
+                    <span class="chrome-presenter">Cristian Cruz</span>
+                </header>
+
+                <div class="slide-body">
+                    <h2 class="slide-h2 reveal r1">Protecting financial records across <em>every restart</em></h2>
+
+                    <div class="backup-split reveal r2">
+                        <div class="layer-stack">
+                            <div class="layer-band">
+                                <div>
+                                    <h3 class="slide-h3">Azure Files SMB</h3>
+                                </div>
+                                <p class="body-text">5 GiB LRS shares mounted to <span class="mono-code-inline">/var/lib/mysql</span> and <span class="mono-code-inline">/data/db</span> with <span class="mono-code-inline">uid=999, nobrl, cache=none</span> so data survives container stops.</p>
+                            </div>
+
+                            <div class="layer-band">
+                                <div>
+                                    <h3 class="slide-h3">SQL Logical Dumps</h3>
+                                </div>
+                                <p class="body-text">Pre-migration and pre-rotation <span class="mono-code-inline">mysqldump --all-databases</span> exports pulled via <span class="mono-code-inline">az containerapp exec</span> for portable recovery.</p>
+                            </div>
+
+                            <div class="layer-band">
+                                <div>
+                                    <h3 class="slide-h3">Supabase S3 Bucket</h3>
+                                </div>
+                                <p class="body-text">Uploaded receipts and liquidation proofs reside in external S3 storage (<span class="mono-code-inline">cash_advances</span>), completely decoupled from Azure container lifecycles.</p>
+                            </div>
+                        </div>
+
+                        <aside class="cadence-box">
+                            <div class="cadence-item">
+                                <h3 class="slide-h3" style="font-size: 26px;">Pre-Release Check</h3>
+                                <p class="body-text" style="margin-top: 6px;">Run <span class="mono-code-inline">az bicep build</span> validation and verify staging migrations before merging to <span class="mono-code-inline">main</span>.</p>
+                            </div>
+                            <div class="cadence-item">
+                                <h3 class="slide-h3" style="font-size: 26px;">Weekly Backup &amp; Credit Audit</h3>
+                                <p class="body-text" style="margin-top: 6px;">Export MySQL dump, verify Azure Files quota, and inspect student credit remaining.</p>
+                            </div>
+                            <div class="cadence-item">
+                                <h3 class="slide-h3" style="font-size: 26px;">Safe Old-Account Teardown</h3>
+                                <p class="body-text" style="margin-top: 6px;">Confirm HTTP 200 on the rotated front door before wiping expired subscriptions via <span class="mono-code-inline">teardown.ps1</span>.</p>
+                            </div>
+                        </aside>
+                    </div>
+                </div>
+
+                <footer class="foot-bar">
+                    <span class="foot-num">08 / 15</span>
+                </footer>
+            </div>
+        </section>
+
+        <!-- =======================================================
+             SLIDE 09: MONITORING — OBSERVABILITY ARCHITECTURE (NAVY)
+             ======================================================= -->
+        <section class="slide dark" data-title="04 · Centralized Logging & Observability" data-presenter="Mobaraq Camar">
+            <div class="slide-frame">
+                <header class="chrome-bar">
+                    <span class="chrome-section">04 · Monitoring</span>
+                    <span class="chrome-presenter">Mobaraq Camar</span>
+                </header>
+
+                <div class="slide-body">
+                    <h2 class="slide-h2 reveal r1">Centralized telemetry via <em>Azure Log Analytics</em></h2>
+
+                    <div class="diagram-stage reveal r2" style="padding: 26px 34px;">
+                        <svg viewBox="0 0 1600 180" width="100%" height="180" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Telemetry flow from SERMS containers to Azure Log Analytics workspace capstone-env-logs">
+                            <path d="M430 90 L535 90" stroke="#C8A870" stroke-width="2"/>
+                            <path d="M1035 90 L1135 90" stroke="#C8A870" stroke-width="2"/>
+
+                            <rect x="20" y="24" width="410" height="132" fill="#1C2644" stroke="#2E3D5C" stroke-width="1.5"/>
+                            <text x="44" y="60" fill="#C8A870" font-family="IBM Plex Mono" font-size="14" letter-spacing="1.4">MANAGED CONTAINERS</text>
+                            <text x="44" y="96" fill="#E2DCD0" font-family="Source Serif 4" font-size="28" font-weight="600">SERMS, Auth &amp; OCR Apps</text>
+                            <text x="44" y="128" fill="#93A0B4" font-family="DM Sans" font-size="16">stdout / stderr streams + KEDA scaling events</text>
+
+                            <rect x="535" y="24" width="500" height="132" fill="#232F55" stroke="#C8A870" stroke-width="1.8"/>
+                            <text x="560" y="60" fill="#C8A870" font-family="IBM Plex Mono" font-size="14" letter-spacing="1.4">LOG ANALYTICS WORKSPACE · PerGB2018</text>
+                            <text x="560" y="96" fill="#E2DCD0" font-family="Source Serif 4" font-size="28" font-weight="600">capstone-env-logs</text>
+                            <text x="560" y="128" fill="#93A0B4" font-family="DM Sans" font-size="16">30-day retention · ConsoleLogs_CL &amp; SystemLogs_CL</text>
+
+                            <rect x="1135" y="24" width="445" height="132" fill="#1C2644" stroke="#2E3D5C" stroke-width="1.5"/>
+                            <text x="1160" y="60" fill="#C8A870" font-family="IBM Plex Mono" font-size="14" letter-spacing="1.4">OPERATOR INTERFACES</text>
+                            <text x="1160" y="96" fill="#E2DCD0" font-family="Source Serif 4" font-size="28" font-weight="600">Azure Portal &amp; CLI</text>
+                            <text x="1160" y="128" fill="#93A0B4" font-family="DM Sans" font-size="16">KQL queries · live log tailing · revision health</text>
+                        </svg>
+                    </div>
+
+                    <div class="three-col-grid reveal r3" style="margin-top: 32px;">
+                        <div class="mode-column highlight">
+                            <h3 class="slide-h3">Console &amp; System Logs</h3>
+                            <p class="body-text">30-day retention capturing Laravel stack traces, Nginx access logs, and container lifecycle restarts.</p>
+                        </div>
+                        <div class="mode-column">
+                            <h3 class="slide-h3">Live CLI Streaming</h3>
+                            <p class="body-text"><span class="mono-code-inline">az containerapp logs show --follow</span> tails live requests directly from our terminal during deployments.</p>
+                        </div>
+                        <div class="mode-column">
+                            <h3 class="slide-h3">Scaling &amp; Webhooks</h3>
+                            <p class="body-text">Tracks HTTP concurrency, Redis Celery queue depth, and Brevo webhook delivery receipts.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="foot-bar">
+                    <span class="foot-num">09 / 15</span>
+                </footer>
+            </div>
+        </section>
+
+        <!-- =======================================================
+             SLIDE 10: MONITORING — KQL & LIVE HEALTH SIGNALS (CREAM)
+             ======================================================= -->
+        <section class="slide light" data-title="04 · Live Health Signals & KQL Triage" data-presenter="Mobaraq Camar">
+            <div class="slide-frame">
+                <header class="chrome-bar">
+                    <span class="chrome-section">04 · Monitoring</span>
+                    <span class="chrome-presenter">Mobaraq Camar</span>
+                </header>
+
+                <div class="slide-body">
+                    <h2 class="slide-h2 reveal r1">Spotting production anomalies in <em>seconds</em> with KQL</h2>
+
+                    <div class="code-split reveal r2">
+                        <div class="terminal-panel">
+                            <div class="terminal-header">
+                                <span>KQL Query</span>
+                                <span>capstone-env-logs</span>
+                            </div>
+                            <pre class="code-block"><span class="tok-kw">ContainerAppConsoleLogs_CL</span>
+| <span class="tok-kw">where</span> TimeGenerated &gt; ago(15m)
+| <span class="tok-kw">where</span> ContainerAppName_s == <span class="tok-kw">"serms-api"</span>
+| <span class="tok-kw">where</span> Log_s has_any (<span class="tok-err">"ERROR"</span>, <span class="tok-err">"500"</span>, <span class="tok-err">"Exception"</span>)
+| <span class="tok-kw">project</span> TimeGenerated, RevisionName_s, Log_s
+| <span class="tok-kw">order by</span> TimeGenerated <span class="tok-kw">desc</span>
+
+<span class="tok-dim"># Instant CLI live tail during release verification:</span>
+<span class="tok-kw">az</span> containerapp logs show -n serms-api -g rg-capstone --follow</pre>
+                        </div>
+
+                        <aside class="signal-thresholds">
+                            <div class="threshold-row">
+                                <h3 class="slide-h3" style="margin: 0 0 8px;">200 OK vs. 5xx Spike</h3>
+                                <p class="body-text">Any burst of HTTP 500 responses after a merge immediately triggers incident triage.</p>
+                            </div>
+                            <div class="threshold-row">
+                                <h3 class="slide-h3" style="margin: 0 0 8px;">Zero Unexpected Restarts</h3>
+                                <p class="body-text"><span class="mono-code-inline">SystemLogs_CL</span> flags OOM kills, failed probes, or crash loops before users report downtime.</p>
+                            </div>
+                            <div class="threshold-row">
+                                <h3 class="slide-h3" style="margin: 0 0 8px;">Jobs Draining Cleanly</h3>
+                                <p class="body-text">Ensures <span class="mono-code-inline">serms-worker</span> and <span class="mono-code-inline">ocr-worker</span> clear receipt extraction and mail queues steadily.</p>
+                            </div>
+                        </aside>
+                    </div>
+                </div>
+
+                <footer class="foot-bar">
+                    <span class="foot-num">10 / 15</span>
+                </footer>
+            </div>
+        </section>
+
+        <!-- =======================================================
+             SLIDE 11: TROUBLESHOOTING — INCIDENT SCENARIO (NAVY)
+             ======================================================= -->
+        <section class="slide dark" data-title="05 · Incident: Buggy Production Push" data-presenter="Mobaraq Camar">
+            <div class="slide-frame">
+                <header class="chrome-bar">
+                    <span class="chrome-section">05 · Troubleshooting Example / Demo</span>
+                    <span class="chrome-presenter">Mobaraq Camar</span>
+                </header>
+
+                <div class="slide-body">
+                    <h2 class="slide-h2 reveal r1">Incident: <em>buggy code</em> pushed to production</h2>
+
+                    <div class="code-split reveal r2">
+                        <div>
+                            <p class="lead">A faulty commit reaches <span class="mono-code-inline">main</span>, automatically builds in GitHub Actions, and deploys a broken container image to production.</p>
+
+                            <ul class="dash-list" style="margin-top: 32px;">
+                                <li><em>Immediate Symptom:</em> Live SERMS route fails with HTTP 500 or runtime exception right after rollout.</li>
+                                <li><em>Rapid Detection:</em> <span class="mono-code-inline">az containerapp logs show</span> and Log Analytics pinpoint the exact failing commit revision.</li>
+                                <li><em>Blast Radius Contained:</em> Persistent MySQL data on Azure Files and receipts on Supabase S3 stay completely untouched.</li>
+                            </ul>
+                        </div>
+
+                        <div class="terminal-panel">
+                            <div class="terminal-header">
+                                <span>serms-api · console log</span>
+                            </div>
+                            <pre class="code-block"><span class="tok-dim">[14:02:11] Revision serms-api--8f3a91c activated</span>
+<span class="tok-dim">[14:02:18] POST /api/serms/expenses</span>
+<span class="tok-err">[14:02:18] production.ERROR: Unhandled exception</span>
+<span class="tok-err">           HTTP 500 Internal Server Error</span>
+<span class="tok-dim">[14:02:21] Action: Identify bad commit SHA &amp; revert</span>
+
+<span class="tok-kw">Status:</span> Application broken · Database intact
+<span class="tok-kw">Goal:</span>   Restore verified revision cleanly</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="foot-bar">
+                    <span class="foot-num">11 / 15</span>
+                </footer>
+            </div>
+        </section>
+
+        <!-- =======================================================
+             SLIDE 12: TROUBLESHOOTING — GIT REVERT & RECOVERY (CREAM)
+             ======================================================= -->
+        <section class="slide light" data-title="05 · Recovery via Git Revert & CI/CD" data-presenter="Mobaraq Camar">
+            <div class="slide-frame">
+                <header class="chrome-bar">
+                    <span class="chrome-section">05 · Troubleshooting Example / Demo</span>
+                    <span class="chrome-presenter">Mobaraq Camar</span>
+                </header>
+
+                <div class="slide-body">
+                    <h2 class="slide-h2 reveal r1">Automated recovery via <em>git revert</em> and CI/CD</h2>
+
+                    <div class="recovery-layout reveal r2">
+                        <div class="vt-list">
+                            <div class="vt-entry">
+                                <p class="vt-title">Confirm error &amp; offending SHA in Azure logs</p>
+                                <p class="body-text">Inspect <span class="mono-code-inline">az containerapp logs show</span> and match the broken revision to the latest commit.</p>
+                            </div>
+                            <div class="vt-entry">
+                                <p class="vt-title">Revert commit on GitHub without rewriting history</p>
+                                <p class="body-text">Creates a clean inverse commit preserving full auditability instead of destructive force-pushes.</p>
+                            </div>
+                            <div class="vt-entry">
+                                <p class="vt-title">GitHub Actions builds &amp; rolls healthy image</p>
+                                <p class="body-text"><span class="mono-code-inline">reusable-subgroup-deploy.yml</span> pushes the restored SHA image to GHCR and updates ACA.</p>
+                            </div>
+                            <div class="vt-entry">
+                                <p class="vt-title">Confirm HTTP 200 &amp; clean logs on sbsi.tech/serms</p>
+                                <p class="body-text">Re-test the endpoint and verify zero new errors in <span class="mono-code-inline">capstone-env-logs</span>.</p>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; flex-direction: column; gap: 24px;">
+                            <div class="terminal-panel">
+                                <div class="terminal-header">
+                                    <span>Rollback Commands</span>
+                                </div>
+                                <pre class="code-block"><span class="tok-dim"># 1. Revert bad commit cleanly</span>
+<span class="tok-kw">git</span> revert &lt;bad-commit-sha&gt; --no-edit
+<span class="tok-kw">git</span> push origin main
+
+<span class="tok-dim"># 2. Verify active revision state</span>
+<span class="tok-kw">az</span> containerapp show -n serms-api \
+  -g rg-capstone --query properties.latestRevisionName</pre>
+                            </div>
+
+                            <div style="border-top: 2px solid var(--accent-rule); padding-top: 18px;">
+                                <h3 class="slide-h3" style="font-size: 24px;">Emergency Fallback</h3>
+                                <p class="body-text" style="margin-top: 8px;">Because GHCR stores every immutable commit SHA, we can also restore in under 30s with <span class="mono-code-inline" style="white-space: nowrap;">az containerapp update</span> pointing to the last known good SHA while CI/CD finishes.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="foot-bar">
+                    <span class="foot-num">12 / 15</span>
+                </footer>
+            </div>
+        </section>
+
+        <!-- =======================================================
+             SLIDE 13: LIVE DEMO — USER ACCOUNTS & SSO RBAC (NAVY)
+             ======================================================= -->
+        <section class="slide dark" data-title="06 · User Accounts & Central SSO RBAC" data-presenter="Kyle Laguitan">
+            <div class="slide-frame">
+                <header class="chrome-bar">
+                    <span class="chrome-section">06 · Live Demo / Overview</span>
+                    <span class="chrome-presenter">Kyle Laguitan</span>
+                </header>
+
+                <div class="slide-body">
+                    <h2 class="slide-h2 reveal r1">Unified <em>SSO access</em> and SERMS user roles</h2>
+
+                    <div class="rbac-grid reveal r2">
+                        <div class="rbac-col">
+                            <h3 class="slide-h3"><em>Employee</em> / Requestor</h3>
+                            <ul class="dash-list">
+                                <li>Signs in via Central Auth SSO at <span class="mono-code-inline">sbsi.tech</span>.</li>
+                                <li>Files cash advances and uploads receipts for AI OCR extraction.</li>
+                                <li>Tracks claim approval status in real time.</li>
+                            </ul>
+                        </div>
+
+                        <div class="rbac-col">
+                            <h3 class="slide-h3"><em>Approver</em> / Finance</h3>
+                            <ul class="dash-list">
+                                <li>Reviews itemized OCR-parsed expense amounts and dates.</li>
+                                <li>Inspects original receipt proofs stored on Supabase S3.</li>
+                                <li>Approves, rejects, or returns liquidations with audit notes.</li>
+                            </ul>
+                        </div>
+
+                        <div class="rbac-col">
+                            <h3 class="slide-h3">System <em>Administrator</em></h3>
+                            <ul class="dash-list">
+                                <li>Provisions accounts and assigns permissions via <span class="mono-code-inline">auth-web</span>.</li>
+                                <li>Issues automated Brevo temp-password and verification emails.</li>
+                                <li>Enforces JWT Bearer sessions across every SBSI module.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="command-strip reveal r3" style="margin-top: 28px;">
+                        <div>
+                            <span class="cmd-prompt">https://sbsi.tech/serms</span>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="foot-bar">
+                    <span class="foot-num">13 / 15</span>
+                </footer>
+            </div>
+        </section>
+
+        <!-- =======================================================
+             SLIDE 14: LIVE DEMO — END-TO-END WALKTHROUGH CUE (CREAM)
+             ======================================================= -->
+        <section class="slide light" data-title="06 · Live Production Walkthrough" data-presenter="Kyle Laguitan">
+            <div class="slide-frame">
+                <header class="chrome-bar">
+                    <span class="chrome-section">06 · Live Demo / Overview</span>
+                    <span class="chrome-presenter">Kyle Laguitan</span>
+                </header>
+
+                <div class="slide-body">
+                    <h2 class="slide-h2 reveal r1">Live walkthrough: <em>SERMS</em> in production</h2>
+
+                    <div class="process-grid reveal r2">
+                        <div class="process-step">
+                            <span class="step-num">01</span>
+                            <h3 class="slide-h3">Environment Check</h3>
+                            <p class="body-text">Verify <span class="mono-code-inline">rg-capstone</span> running containers in Azure and open <span class="mono-code-inline">sbsi.tech/serms</span> live.</p>
+                        </div>
+                        <div class="process-step">
+                            <span class="step-num">02</span>
+                            <h3 class="slide-h3">Accounts &amp; SSO</h3>
+                            <p class="body-text">Authenticate via Central Auth and showcase distinct Employee, Approver, and Admin views.</p>
+                        </div>
+                        <div class="process-step">
+                            <span class="step-num">03</span>
+                            <h3 class="slide-h3">Receipt &amp; AI OCR</h3>
+                            <p class="body-text">Upload an SBSI receipt; watch FastAPI, Celery, and Gemini auto-extract expense details.</p>
+                        </div>
+                        <div class="process-step">
+                            <span class="step-num">04</span>
+                            <h3 class="slide-h3">Approval &amp; Sync</h3>
+                            <p class="body-text">Approve the reimbursement, confirm MySQL persistence, and verify email notification output.</p>
+                        </div>
+                    </div>
+
+                    <div class="command-strip reveal r3">
+                        <div>
+                            <span class="cmd-prompt">PS&gt;</span>.\scripts\scale.ps1 -Mode WarmDemo
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="foot-bar">
+                    <span class="foot-num">14 / 15</span>
+                </footer>
+            </div>
+        </section>
+
+        <!-- =======================================================
+             SLIDE 15: CLOSING & Q&A (NAVY)
+             ======================================================= -->
+        <section class="slide dark" data-title="Closing — Summary & Q&A" data-presenter="All Presenters">
+            <div class="slide-frame cover-frame">
+                <header class="cover-top reveal r1" style="justify-content: flex-end;">
+                    <span class="course-code">15 / 15</span>
+                </header>
+
+                <div class="closing-center">
+                    <div class="cover-gold-bar reveal r1" style="margin-bottom: 10px;"></div>
+                    <h1 class="chapter-title reveal r2">Production-ready, <em>observable</em>, and built to recover.</h1>
+                    <p class="lead reveal r3" style="max-width: 1120px;">SERMS runs live on Azure Container Apps with repeatable Bicep IaC, resilient database persistence, centralized Log Analytics, and automated GitOps rollback.</p>
+                    <div class="closing-meta-row reveal r4">
+                        <span>Thank you</span>
+                        <span>·</span>
+                        <span>Open for Questions</span>
+                        <span>·</span>
+                        <span>https://sbsi.tech/serms</span>
+                    </div>
+                </div>
+
+                <footer class="roster-grid reveal r5">
+                    <div>
+                        <p class="roster-name">Matt Janli Paraiso</p>
+                        <p class="roster-role">Introduction &amp; Architecture</p>
+                    </div>
+                    <div>
+                        <p class="roster-name">Adrian Rivera</p>
+                        <p class="roster-role">Bicep IaC &amp; CI/CD</p>
+                    </div>
+                    <div>
+                        <p class="roster-name">Cristian Cruz</p>
+                        <p class="roster-role">Scaling &amp; Backups</p>
+                    </div>
+                    <div>
+                        <p class="roster-name">Mobaraq Camar</p>
+                        <p class="roster-role">Monitoring &amp; Git Revert</p>
+                    </div>
+                    <div>
+                        <p class="roster-name">Kyle Laguitan</p>
+                        <p class="roster-role">Live Demo &amp; Accounts</p>
+                    </div>
+                </footer>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- Bottom Gold Progress Track -->
+<div class="deck-progress" aria-hidden="true">
+    <div class="deck-progress-bar" id="progressBar"></div>
+</div>
+
+<!-- Minimal Floating Presentation Controls -->
+<nav class="deck-controls" aria-label="Slide navigation">
+    <button class="ctrl-btn" id="prevBtn" type="button" aria-label="Previous slide" title="Previous slide (Left Arrow)">&larr;</button>
+    <button class="ctrl-btn ctrl-counter" id="jumpBtn" type="button" aria-expanded="false" aria-controls="jumpDrawer" title="Jump to slide (G)">01 / 15</button>
+    <button class="ctrl-btn" id="nextBtn" type="button" aria-label="Next slide" title="Next slide (Right Arrow)">&rarr;</button>
+    <button class="ctrl-btn" id="fsBtn" type="button" aria-label="Toggle fullscreen" title="Fullscreen (F)">FS</button>
+</nav>
+
+<!-- Slide Jump Index Drawer -->
+<div class="jump-drawer" id="jumpDrawer" role="dialog" aria-label="Jump to slide"></div>
+
+<script>
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   Handles 1920×1080 fixed-stage scaling, keyboard,
+   wheel, touch swipe, fullscreen, and slide jump menu.
+   =========================================== */
+class SlidePresentation {
+    constructor() {
+        this.slides = Array.from(document.querySelectorAll('.slide'));
+        this.stage = document.getElementById('deckStage');
+        this.progressBar = document.getElementById('progressBar');
+        this.jumpBtn = document.getElementById('jumpBtn');
+        this.jumpDrawer = document.getElementById('jumpDrawer');
+        this.currentSlide = 0;
+        this.lastWheelAt = 0;
+        this.touchStartX = 0;
+        this.touchStartY = 0;
+
+        this.setupStageScale();
+        this.buildJumpDrawer();
+        this.setupControls();
+        this.setupKeyboardNav();
+        this.setupWheelNav();
+        this.setupTouchNav();
+
+        const hashIndex = this.readHashSlide();
+        this.showSlide(hashIndex);
+    }
+
+    setupStageScale() {
+        const fit = () => {
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+            const factor = Math.min(vw / 1920, vh / 1080);
+            const left = (vw - 1920 * factor) / 2;
+            const top = (vh - 1080 * factor) / 2;
+            this.stage.style.transform = `translate(${left}px, ${top}px) scale(${factor})`;
+        };
+        fit();
+        window.addEventListener('resize', fit);
+    }
+
+    readHashSlide() {
+        const match = window.location.hash.match(/^#slide-(\d+)$/);
+        if (!match) return 0;
+        const parsed = parseInt(match[1], 10) - 1;
+        return Number.isNaN(parsed) ? 0 : Math.max(0, Math.min(parsed, this.slides.length - 1));
+    }
+
+    buildJumpDrawer() {
+        this.jumpDrawer.innerHTML = '';
+        this.slides.forEach((slide, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'jump-item';
+            btn.dataset.index = String(idx);
+
+            const num = document.createElement('span');
+            num.className = 'jump-num';
+            num.textContent = String(idx + 1).padStart(2, '0');
+
+            const title = document.createElement('span');
+            title.textContent = slide.dataset.title || `Slide ${idx + 1}`;
+
+            const who = document.createElement('span');
+            who.className = 'jump-who';
+            who.textContent = slide.dataset.presenter || '';
+
+            btn.append(num, title, who);
+            btn.addEventListener('click', () => {
+                this.showSlide(idx);
+                this.closeJumpDrawer();
+            });
+            this.jumpDrawer.appendChild(btn);
+        });
+    }
+
+    setupControls() {
+        document.getElementById('prevBtn').addEventListener('click', () => this.prev());
+        document.getElementById('nextBtn').addEventListener('click', () => this.next());
+        document.getElementById('fsBtn').addEventListener('click', () => this.toggleFullscreen());
+
+        this.jumpBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isOpen = this.jumpDrawer.classList.toggle('open');
+            this.jumpBtn.setAttribute('aria-expanded', String(isOpen));
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!this.jumpDrawer.contains(e.target) && e.target !== this.jumpBtn) {
+                this.closeJumpDrawer();
+            }
+        });
+
+        window.addEventListener('hashchange', () => {
+            const idx = this.readHashSlide();
+            if (idx !== this.currentSlide) this.showSlide(idx, false);
+        });
+    }
+
+    closeJumpDrawer() {
+        this.jumpDrawer.classList.remove('open');
+        this.jumpBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    isEditingTarget(target) {
+        return Boolean(target && (target.isContentEditable || target.getAttribute?.('contenteditable') === 'true'));
+    }
+
+    setupKeyboardNav() {
+        document.addEventListener('keydown', (e) => {
+            if (this.isEditingTarget(e.target)) return;
+
+            if (e.key === 'Escape') {
+                this.closeJumpDrawer();
+                return;
+            }
+            if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+                e.preventDefault();
+                this.next();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                e.preventDefault();
+                this.prev();
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                this.showSlide(0);
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                this.showSlide(this.slides.length - 1);
+            } else if (e.key === 'f' || e.key === 'F') {
+                this.toggleFullscreen();
+            } else if (e.key === 'g' || e.key === 'G') {
+                const isOpen = this.jumpDrawer.classList.toggle('open');
+                this.jumpBtn.setAttribute('aria-expanded', String(isOpen));
+            }
+        });
+    }
+
+    setupWheelNav() {
+        window.addEventListener('wheel', (e) => {
+            if (this.jumpDrawer.classList.contains('open')) return;
+            const now = Date.now();
+            if (now - this.lastWheelAt < 550) return;
+            if (Math.abs(e.deltaY) < 28) return;
+            this.lastWheelAt = now;
+            if (e.deltaY > 0) this.next();
+            else this.prev();
+        }, { passive: true });
+    }
+
+    setupTouchNav() {
+        window.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1) return;
+            this.touchStartX = e.touches[0].clientX;
+            this.touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        window.addEventListener('touchend', (e) => {
+            if (e.changedTouches.length !== 1) return;
+            const dx = e.changedTouches[0].clientX - this.touchStartX;
+            const dy = e.changedTouches[0].clientY - this.touchStartY;
+            if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) {
+                if (dx < 0) this.next();
+                else this.prev();
+            }
+        }, { passive: true });
+    }
+
+    toggleFullscreen() {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+            document.exitFullscreen?.().catch(() => {});
+        }
+    }
+
+    next() {
+        if (this.currentSlide < this.slides.length - 1) {
+            this.showSlide(this.currentSlide + 1);
+        }
+    }
+
+    prev() {
+        if (this.currentSlide > 0) {
+            this.showSlide(this.currentSlide - 1);
+        }
+    }
+
+    showSlide(index, updateHash = true) {
+        this.currentSlide = Math.max(0, Math.min(index, this.slides.length - 1));
+        this.slides.forEach((slide, i) => {
+            const active = i === this.currentSlide;
+            slide.classList.toggle('active', active);
+            slide.classList.toggle('visible', active);
+            slide.setAttribute('aria-hidden', String(!active));
+        });
+
+        const label = `${String(this.currentSlide + 1).padStart(2, '0')} / ${String(this.slides.length).padStart(2, '0')}`;
+        this.jumpBtn.textContent = label;
+        this.progressBar.style.transform = `scaleX(${(this.currentSlide + 1) / this.slides.length})`;
+
+        this.jumpDrawer.querySelectorAll('.jump-item').forEach((item, i) => {
+            item.classList.toggle('current', i === this.currentSlide);
+        });
+
+        if (updateHash) {
+            history.replaceState(null, '', `#slide-${this.currentSlide + 1}`);
+        }
+    }
+}
+
+/* ===========================================
+   INLINE SLIDE EDITOR (HOVER TOP-LEFT OR PRESS E)
+   Persists edits in localStorage and exports updated HTML.
+   =========================================== */
+class InlineDeckEditor {
+    constructor() {
+        this.storageKey = 'serms-inte403-signal-edits-v1';
+        this.isActive = false;
+        this.editableSelector = 'h1, h2, h3, p, li, td, th, pre, .step-num, .stat-value, .mode-metric, .chrome-section, .chrome-presenter';
+        this.elements = Array.from(document.querySelectorAll(`.slide ${this.editableSelector}`));
+        this.originals = this.elements.map((el) => el.innerHTML);
+
+        this.hotzone = document.getElementById('editHotzone');
+        this.toggleBtn = document.getElementById('editToggle');
+        this.toolbar = document.getElementById('editToolbar');
+        this.statusEl = document.getElementById('editStatus');
+        this.hideTimeout = null;
+
+        this.restoreSaved();
+        this.bindEvents();
+    }
+
+    restoreSaved() {
+        try {
+            const raw = localStorage.getItem(this.storageKey);
+            if (!raw) return;
+            const saved = JSON.parse(raw);
+            if (Array.isArray(saved) && saved.length === this.elements.length) {
+                saved.forEach((html, i) => { this.elements[i].innerHTML = html; });
+            }
+        } catch (_) {
+            // Ignore malformed localStorage state
+        }
+    }
+
+    saveToStorage() {
+        try {
+            const snapshot = this.elements.map((el) => el.innerHTML);
+            localStorage.setItem(this.storageKey, JSON.stringify(snapshot));
+            this.statusEl.textContent = 'Saved locally';
+        } catch (_) {
+            this.statusEl.textContent = 'Save unavailable';
+        }
+    }
+
+    exportEditedHtml() {
+        const wasActive = this.isActive;
+        if (wasActive) this.setEditMode(false);
+        const docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        if (wasActive) this.setEditMode(true);
+
+        const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'serms-sam-presentation.html';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        this.statusEl.textContent = 'Downloaded HTML';
+    }
+
+    resetEdits() {
+        this.originals.forEach((html, i) => { this.elements[i].innerHTML = html; });
+        try { localStorage.removeItem(this.storageKey); } catch (_) {}
+        this.statusEl.textContent = 'Restored original text';
+    }
+
+    setEditMode(nextState) {
+        this.isActive = nextState;
+        document.body.classList.toggle('edit-mode', this.isActive);
+        this.toggleBtn.classList.toggle('active', this.isActive);
+        this.toggleBtn.classList.toggle('show', this.isActive);
+        this.toggleBtn.textContent = this.isActive ? 'Done' : 'Edit';
+        this.toolbar.classList.toggle('active', this.isActive);
+
+        this.elements.forEach((el) => {
+            if (this.isActive) {
+                el.setAttribute('contenteditable', 'true');
+                el.setAttribute('spellcheck', 'false');
+            } else {
+                el.removeAttribute('contenteditable');
+                el.removeAttribute('spellcheck');
+            }
+        });
+
+        if (!this.isActive) {
+            this.saveToStorage();
+        } else {
+            this.statusEl.textContent = 'Click any text to edit';
+        }
+    }
+
+    toggleEditMode() {
+        this.setEditMode(!this.isActive);
+    }
+
+    bindEvents() {
+        // 1. Toggle button click
+        this.toggleBtn.addEventListener('click', () => this.toggleEditMode());
+
+        // 2. Hotzone hover with 400ms grace period (JS-controlled per template rules)
+        this.hotzone.addEventListener('mouseenter', () => {
+            clearTimeout(this.hideTimeout);
+            this.toggleBtn.classList.add('show');
+        });
+        this.hotzone.addEventListener('mouseleave', () => {
+            this.hideTimeout = setTimeout(() => {
+                if (!this.isActive) this.toggleBtn.classList.remove('show');
+            }, 400);
+        });
+        this.toggleBtn.addEventListener('mouseenter', () => clearTimeout(this.hideTimeout));
+        this.toggleBtn.addEventListener('mouseleave', () => {
+            this.hideTimeout = setTimeout(() => {
+                if (!this.isActive) this.toggleBtn.classList.remove('show');
+            }, 400);
+        });
+
+        // 3. Hotzone direct click
+        this.hotzone.addEventListener('click', () => this.toggleEditMode());
+
+        // 4. Keyboard shortcuts (E toggles edit mode; Ctrl+S saves while editing)
+        document.addEventListener('keydown', (e) => {
+            const editingNow = Boolean(e.target && e.target.getAttribute?.('contenteditable') === 'true');
+            if ((e.key === 'e' || e.key === 'E') && !editingNow && !e.ctrlKey && !e.metaKey) {
+                e.preventDefault();
+                this.toggleEditMode();
+            } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && this.isActive) {
+                e.preventDefault();
+                this.saveToStorage();
+            }
+        });
+
+        // 5. Toolbar buttons & auto-save on blur
+        document.getElementById('saveEditsBtn').addEventListener('click', () => this.saveToStorage());
+        document.getElementById('exportHtmlBtn').addEventListener('click', () => this.exportEditedHtml());
+        document.getElementById('resetEditsBtn').addEventListener('click', () => this.resetEdits());
+
+        this.elements.forEach((el) => {
+            el.addEventListener('blur', () => {
+                if (this.isActive) this.saveToStorage();
+            });
+        });
+    }
+}
+
+new SlidePresentation();
+new InlineDeckEditor();
+</script>
+</body>
+</html>
