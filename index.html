@@ -778,6 +778,7 @@ body {
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -958,8 +959,8 @@ const NODES_DATA = [
     name: 'GitHub Actions & GHCR',
     pos: [-8.6, 2.2, -5.0],
     size: [2.6, 1.7, 2.0],
-    shape: 'floating',
-    color: 0x263864,
+    shape: 'github',
+    color: 0xdce3f0,
     tier: 'devops',
     replicas: { Serverless: 1, WarmDemo: 1, SleepAll: 1 },
     summary: 'Passwordless OIDC CI/CD pipeline validating Bicep templates, building immutable commit-SHA Docker images, and rolling out ACA.',
@@ -1258,6 +1259,73 @@ function buildNodeMesh(item) {
     ring.position.y = 1.65;
     bodyGroup.add(ring);
     group.userData.halo = ring;
+  } else if (item.shape === 'github') {
+    baseMat.roughness = 0.28;
+    baseMat.metalness = 0.45;
+
+    const githubSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12Z"/></svg>`;
+    const svgData = new SVGLoader().parse(githubSvg);
+    const shapes = svgData.paths.flatMap((p) => SVGLoader.createShapes(p));
+
+    const logoGroup = new THREE.Group();
+    logoGroup.position.y = 1.25;
+    logoGroup.rotation.y = 0.25;
+
+    const logoGeo = new THREE.ExtrudeGeometry(shapes, {
+      depth: 3.4,
+      bevelEnabled: true,
+      bevelThickness: 0.45,
+      bevelSize: 0.3,
+      bevelSegments: 3,
+      curveSegments: 24
+    });
+    logoGeo.center();
+    // Flip SVG Y-down coordinates into Three.js Y-up without inverting normals
+    logoGeo.rotateX(Math.PI);
+    const logoScale = 0.102;
+    logoGeo.scale(logoScale, logoScale, logoScale);
+
+    const logoMesh = new THREE.Mesh(logoGeo, baseMat);
+    logoMesh.castShadow = true;
+    logoMesh.receiveShadow = true;
+    logoMesh.userData.nodeId = item.id;
+    interactiveMeshes.push(logoMesh);
+    logoGroup.add(logoMesh);
+
+    // Dark navy core disc behind the Octocat cutout for crisp silhouette contrast
+    const coreRadius = 1.15;
+    const coreGeo = new THREE.CylinderGeometry(coreRadius, coreRadius, 0.22, 48);
+    coreGeo.rotateX(Math.PI / 2);
+    const coreMat = new THREE.MeshStandardMaterial({
+      color: 0x111a30,
+      roughness: 0.55,
+      metalness: 0.42
+    });
+    const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+    coreMesh.position.y = -0.03;
+    coreMesh.castShadow = true;
+    coreMesh.receiveShadow = true;
+    coreMesh.userData.nodeId = item.id;
+    interactiveMeshes.push(coreMesh);
+    logoGroup.add(coreMesh);
+
+    // Architectural gold rim framing the 3D GitHub emblem
+    const rimGeo = new THREE.TorusGeometry(1.27, 0.045, 14, 64);
+    const rimMat = new THREE.MeshStandardMaterial({
+      color: 0xc8a870,
+      roughness: 0.25,
+      metalness: 0.78,
+      emissive: 0xc8a870,
+      emissiveIntensity: 0.22
+    });
+    const rimMesh = new THREE.Mesh(rimGeo, rimMat);
+    rimMesh.position.y = -0.03;
+    rimMesh.castShadow = true;
+    logoGroup.add(rimMesh);
+
+    bodyGroup.add(logoGroup);
+    group.userData.spinMesh = logoGroup;
+    mainMesh = logoGroup;
   } else if (item.shape === 'cluster') {
     const offsets = [-0.95, 0, 0.95];
     offsets.forEach((ox, idx) => {
@@ -1317,7 +1385,7 @@ function buildNodeMesh(item) {
 
   // Orbiting status cubes for active replicas above scaled body
   const replicaGroup = new THREE.Group();
-  const bodyHeight = item.shape === 'prism' ? 2.85 : h;
+  const bodyHeight = item.shape === 'prism' ? 2.85 : item.shape === 'github' ? 2.5 : h;
   replicaGroup.position.y = pedestalH + bodyHeight + 0.45;
   const replicaMeshes = [];
   for (let r = 0; r < 2; r++) {
@@ -1764,7 +1832,7 @@ function animate() {
     entry.replicaGroup.position.y = dynamicTop + 0.45;
 
     // Gentle floating motion on elevated DevOps / External nodes + hover lift
-    const floatOffset = (!reducedMotion && entry.data.shape === 'floating')
+    const floatOffset = (!reducedMotion && (entry.data.shape === 'floating' || entry.data.shape === 'github'))
       ? Math.sin(elapsed * 1.4 + entry.data.pos[0]) * 0.16
       : 0;
     const hoverLift = hoveredNodeId === id ? 0.18 : 0;
@@ -1775,6 +1843,9 @@ function animate() {
       entry.replicaGroup.rotation.y += dt * 0.9;
       if (entry.group.userData.halo) {
         entry.group.userData.halo.rotation.z = elapsed * 0.4;
+      }
+      if (entry.group.userData.spinMesh) {
+        entry.group.userData.spinMesh.rotation.y += dt * 0.45;
       }
     }
 
