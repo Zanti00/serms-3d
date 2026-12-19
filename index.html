@@ -1218,7 +1218,6 @@ function buildNodeMesh(item) {
   });
 
   let mainMesh;
-  let pedestalH = 0;
   const focusOutlineMat = new THREE.MeshBasicMaterial({
     color: 0x34d399,
     side: THREE.BackSide,
@@ -1229,30 +1228,6 @@ function buildNodeMesh(item) {
   const accentMats = [];
 
   if (item.shape === 'cylinder') {
-    pedestalH = 0.34;
-    // Persistent Azure Files SMB pedestal beneath MySQL (stays lit even in SleepAll)
-    const pedGeo = new THREE.BoxGeometry(w + 0.72, pedestalH, d + 0.72);
-    const pedMat = new THREE.MeshStandardMaterial({
-      color: 0x263558,
-      roughness: 0.38,
-      metalness: 0.62,
-      emissive: 0xc8a870,
-      emissiveIntensity: 0.28
-    });
-    const ped = new THREE.Mesh(pedGeo, pedMat);
-    ped.position.y = pedestalH / 2;
-    ped.castShadow = true;
-    ped.receiveShadow = true;
-    group.add(ped);
-
-    const pedEdge = new THREE.LineSegments(
-      new THREE.EdgesGeometry(pedGeo),
-      new THREE.LineBasicMaterial({ color: 0xc8a870, transparent: true, opacity: 0.9 })
-    );
-    pedEdge.position.copy(ped.position);
-    group.add(pedEdge);
-
-    bodyGroup.position.y = pedestalH;
     const cylGeo = new THREE.CylinderGeometry(w * 0.44, w * 0.44, h, 32);
     mainMesh = new THREE.Mesh(cylGeo, baseMat);
     mainMesh.position.y = h / 2;
@@ -1455,7 +1430,7 @@ function buildNodeMesh(item) {
   // Orbiting status cubes for active replicas above scaled body
   const replicaGroup = new THREE.Group();
   const bodyHeight = item.shape === 'prism' ? 2.85 : item.shape === 'github' ? 2.5 : h;
-  replicaGroup.position.y = pedestalH + bodyHeight + 0.45;
+  replicaGroup.position.y = bodyHeight + 0.45;
   const replicaMeshes = [];
   for (let r = 0; r < 2; r++) {
     const rMesh = new THREE.Mesh(
@@ -1484,7 +1459,6 @@ function buildNodeMesh(item) {
     data: item,
     group,
     bodyGroup,
-    pedestalH,
     bodyHeight,
     baseMat,
     outlineMeshes,
@@ -1960,11 +1934,11 @@ function animate() {
   const h = window.innerHeight;
 
   nodeMap.forEach((entry, id) => {
-    // Smooth scale-to-zero animation anchored cleanly to ground/pedestal
+    // Smooth scale-to-zero animation anchored cleanly to ground
     const scaleDamp = reducedMotion ? 1 : 1 - Math.exp(-7 * dt);
     entry.currentScaleY += (entry.targetScaleY - entry.currentScaleY) * scaleDamp;
     entry.bodyGroup.scale.y = entry.currentScaleY;
-    const dynamicTop = entry.pedestalH + entry.bodyHeight * entry.currentScaleY;
+    const dynamicTop = entry.bodyHeight * entry.currentScaleY;
     entry.replicaGroup.position.y = dynamicTop + 0.45;
 
     // Gentle floating motion on elevated DevOps / External nodes + hover lift
