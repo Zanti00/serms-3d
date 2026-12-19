@@ -1046,13 +1046,14 @@ const TOUR_STOPS = [
     camPos: [-7.5, 10.2, -16.8],
     target: [-3.2, 0.5, -5.8],
     focusNodes: ['shared-mysql', 'shared-stores', 'serms-worker'],
-    summary: 'Built-in power modes control cloud costs, while permanent cloud storage and regular database backups protect all financial records.',
+    summary: 'Azure Container Apps automates core infrastructure maintenance—platform patching, self-healing restarts, and safe revisions—paired with SERMS\'s scheduled backups (daily 2:00 AM differential, Sunday 2:00 AM full).',
     bullets: [
-      'Use Serverless, WarmDemo, and SleepAll below to see services power up or rest in real time.',
-      'Database records live on permanent Azure cloud storage, so no data is lost even when services sleep.',
-      'Auto-generated resource names let us move cleanly to a fresh $100 student account with zero rewriting.'
+      'Managed patching: Azure updates and secures the underlying host OS and container runtime automatically—no servers to patch by hand.',
+      'Self-healing & scaling: Health probes restart unhealthy containers automatically; try Serverless, WarmDemo, and SleepAll below to manage capacity and costs.',
+      'Safe revisions & remote access: Immutable revisions enable zero-downtime updates and rollbacks, while Azure CLI exec supports maintenance tasks like migrations.',
+      'Backup plan: runs a differential backup every day at 2:00 AM and a full backup every Sunday at 2:00 AM, backed by permanent Azure Files storage.'
     ],
-    command: 'Key takeaway: Turn idle services down to save credits while keeping financial data safe and easy to move.'
+    command: 'Key takeaway: Azure handles host patching, restarts, and scaling while scheduled daily differential and Sunday full backups protect financial records.'
   },
   {
     title: '04 · <em>Monitoring</em> & Logs',
