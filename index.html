@@ -1074,13 +1074,16 @@ const TOUR_STOPS = [
     camPos: [-6.5, 9.8, 12.2],
     target: [-1.5, 1.0, -1.0],
     focusNodes: ['cicd', 'serms-api', 'observability', 'shared-mysql'],
-    summary: 'If a faulty update ever goes live, Azure logs quickly pinpoint the change and an automated rollback restores the last working version.',
+    summary: 'Rollbacks are done through GitHub\'s Revert workflow on main: reverting the faulty commit or PR creates a clean inverse commit that triggers GitHub Actions to rebuild and deploy the last working version, keeping history intact and database records untouched.',
     bullets: [
-      'Click "Simulate buggy push" below to see error alerts appear on the main SERMS service.',
-      'Saved database records stay completely untouched and safe even if the app crashes.',
-      'Click "Trigger git revert" to watch the automated pipeline bring the healthy version back online.'
+      '1. Pinpoint the bad commit: Check Azure Log Analytics (capstone-env-logs) or container logs to confirm the HTTP 500 error and match the broken revision to its commit SHA.',
+      '2. Revert on GitHub (no force-push): Click Revert on the offending commit or merged PR in GitHub (or run git revert <sha> --no-edit && git push origin main). This adds a clean inverse commit on main and preserves full audit history.',
+      '3. Automated CI/CD rollout: Pushing the revert triggers GitHub Actions (reusable-subgroup-deploy.yml) via OIDC to build the restored SHA image, push it to GHCR, and update the Azure Container App.',
+      '4. Verify & keep data safe: Confirm HTTP 200 and clean logs after rollout. Persistent MySQL records on Azure Files and Supabase S3 receipts stay completely untouched.',
+      '5. Fast fallback: Because GHCR keeps every immutable commit SHA, az containerapp update can temporarily repoint to the last known good image while the revert pipeline finishes.',
+      'Try the demo: Click "Simulate buggy push" below to trigger error alerts on serms-api, then click "Trigger git revert" to watch the automated recovery.'
     ],
-    command: 'Key takeaway: Bad updates can be undone automatically in minutes with zero loss of saved records.'
+    command: 'Key takeaway: GitHub Revert + CI/CD undoes bad deploys safely with full commit history and zero loss of saved records.'
   },
   {
     title: '06 · <em>Live Demo</em> & Accounts',
